@@ -30,7 +30,7 @@ const SHORTCUT_SECTIONS: ShortcutSection[] = [
   {
     title: 'Cards, Links & Negation',
     items: [
-      { label: 'Edit card (Insert / Normal)', keys: ['i', 'Enter'], sep: '/' },
+      { label: 'Edit card (Insert / Normal)', keys: ['i', 'F2', 'Enter'], sep: '/' },
       { label: 'Save & exit card editor', keys: ['Esc', 'Mod+↵'], sep: '/' },
       { label: 'Branch Idea / Question', keys: ['o', 'O'], sep: '/' },
       { label: 'New root Question', keys: ['q'] },

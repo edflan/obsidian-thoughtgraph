@@ -105,9 +105,21 @@ export function serializeFullCanvasMarkdown(
   return lines.join('\n').trimEnd() + '\n';
 }
 
+export function getOutlineNotePath(sourceFilePath: string): string {
+  const normalized = sourceFilePath.replace(/\\/g, '/');
+  const slashIdx = normalized.lastIndexOf('/');
+  const dir = slashIdx >= 0 ? normalized.slice(0, slashIdx) : '';
+  const filename = slashIdx >= 0 ? normalized.slice(slashIdx + 1) : normalized;
+  const stem = filename.replace(/\.md$/i, '') || 'Untitled Brainstorm';
+  const outlineName = `${stem} - Outline.md`;
+  return dir ? `${dir}/${outlineName}` : outlineName;
+}
+
 export interface SerializeActiveOutlineOptions {
   negationState?: NegationState;
   nowIso?: string;
+  /** Optional basename of the source ThoughtGraph note for YAML `source: "[[...]]"` backlink. */
+  sourceNoteName?: string;
 }
 
 export interface ActiveOutlineResult {
@@ -158,6 +170,11 @@ export function serializeActiveOutlineMarkdown(
   const lines: string[] = [
     '---',
     `title: ${yamlString(graph.title)}`,
+  ];
+  if (options.sourceNoteName?.trim()) {
+    lines.push(`source: ${yamlString(`[[${options.sourceNoteName.trim()}]]`)}`);
+  }
+  lines.push(
     `created: ${graph.createdAt}`,
     `updated: ${updatedAt}`,
     'tags:',
@@ -166,8 +183,8 @@ export function serializeActiveOutlineMarkdown(
     '---',
     '',
     `# ${graph.title || 'Untitled Brainstorm'}`,
-    '',
-  ];
+    ''
+  );
 
   const formatRelates = (nodeId: string): string => {
     const rels = relateMap.get(nodeId) ?? [];

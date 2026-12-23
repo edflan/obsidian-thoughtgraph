@@ -236,9 +236,13 @@ import { serializeFullCanvasMarkdown } from ${JSON.stringify(path.join(repoRoot,
   assert.equal(selectedActionsStyle.opacity, '0', 'selected card must not show mouse toolbar during keyboard nav');
   assert.equal(selectedActionsStyle.pointerEvents, 'none');
 
-  // - Double-click opens card for editing
+  // - Double-click and F2 open card for editing
   await page.locator('.node-card[data-node-id="i1"]').dblclick();
   assert.equal(await page.locator('.node-card[data-node-id="i1"] .node-editor').count(), 1, 'double-click must open card editor');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.node-card[data-node-id="i1"] .node-editor').count(), 0);
+  await page.keyboard.press('F2');
+  assert.equal(await page.locator('.node-card[data-node-id="i1"] .node-editor').count(), 1, 'F2 must open selected card editor');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.node-card[data-node-id="i1"] .node-editor').count(), 0);
 

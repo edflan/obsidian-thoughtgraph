@@ -147,11 +147,12 @@ test('Obsidian Vim coexistence: passes workspace Mod/Ctrl chords through, captur
   assert.deepEqual(calls, ['undo', 'redo', 'redo', 'openSearch']);
 });
 
-test('Card edit entry modes: i -> insert, Enter -> normal, INSERT mode yields keys to embedded editor', () => {
+test('Card edit entry modes: i / F2 -> insert, Enter -> normal, INSERT mode yields keys to embedded editor', () => {
   const { host, calls, setMode } = createMockHost();
   assert.equal(handleCanvasKeydown(key('i'), host), true);
+  assert.equal(handleCanvasKeydown(key('F2'), host), true);
   assert.equal(handleCanvasKeydown(key('Enter'), host), true);
-  assert.deepEqual(calls, ['edit:q1:insert', 'edit:q1:normal']);
+  assert.deepEqual(calls, ['edit:q1:insert', 'edit:q1:insert', 'edit:q1:normal']);
 
   // In INSERT mode (embedded CodeMirror editor active), canvas dispatcher must NOT steal keys
   setMode('INSERT');

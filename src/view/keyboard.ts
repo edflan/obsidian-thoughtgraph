@@ -497,7 +497,8 @@ export function handleCanvasKeydown(evt: KeyEventLike, host: KeyboardHost): bool
     case 'p':
       host.togglePhysics();
       return true;
-    case 'i': {
+    case 'i':
+    case 'F2': {
       const nid = host.getSelectedNodeId();
       const bid = host.getSelectedBadgeRootId();
       if (nid) host.startEditingNode(nid, 'insert');

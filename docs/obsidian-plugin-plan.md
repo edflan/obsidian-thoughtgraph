@@ -79,9 +79,9 @@ Agreed design decisions:
 - **Title & External Edit Sync:** Filename (`file.basename`) is the source of truth for `graph.title` and `# Heading`. Suppress self-save echoes via `lastSavedMarkdown`. On genuine external edits, preserve camera pan/zoom and re-select the same node ID if present, resetting the undo stack.
 - **Verification:** Pure unit tests (SVG Bezier geometry, keyboard/mode engine, save-echo guard) + Playwright Chromium visual/interaction harness mocking Obsidian DOM helpers + real-vault smoke checklist.
 
-### Phase 3 — Obsidian-Native Vault Enhancements
-- **Vault-Aware Active Outline Export:** Create/update a companion `-outline.md` note directly in the vault + "Copy Active Outline to Clipboard".
-- **Per-File View Mode Polish:** Persist active `view:` in YAML frontmatter (falling back to `settings.defaultViewMode`), plus optional Obsidian Command Palette actions for view switching / outline export.
+### Phase 3 — Obsidian-Native Vault Enhancements *(Completed)*
+- **Vault-Aware Active Outline Export:** Writes/updates `<Note Name> - Outline.md` in place with `source: "[[<Canvas Note>]]"` YAML frontmatter backlink + internal `[[#^id|alias]]` cross-links, reusing an already-open tab or opening in a split pane, plus **Copy Active Outline to Clipboard**.
+- **Native Pane Menu & Command Palette:** Added Export/Copy Active Outline to Obsidian's pane `...` menu (`onPaneMenu`) and registered scoped Obsidian Command Palette commands (Export/Copy Active Outline, Switch/Cycle View, Fit All, Focus Original Questions, Toggle Negated), plus `F2` card edit shortcut.
 
 ### Phase 4 — Real-Vault Verification & Release Packaging
 - Test inside a real Obsidian desktop vault across Light/Dark & community themes, split panes (Canvas + Markdown side by side), and Obsidian Vim mode enabled globally.

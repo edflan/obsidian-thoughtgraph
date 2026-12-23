@@ -4,6 +4,7 @@ import type { ThoughtGraphData } from '../src/types';
 import { createInitialThoughtGraphMarkdown, hasThoughtGraphFrontmatter } from '../src/markdown/frontmatter';
 import { parseFullCanvasMarkdown } from '../src/markdown/parser';
 import {
+  getOutlineNotePath,
   sanitizeFilename,
   serializeActiveOutlineMarkdown,
   serializeFullCanvasMarkdown,
@@ -154,4 +155,18 @@ test('optional node width (w:) serializes ONLY for resized cards and round-trips
   const parsed = parseFullCanvasMarkdown(md);
   assert.equal(parsed.nodes.find((n) => n.id === 'q1')?.w, undefined);
   assert.equal(parsed.nodes.find((n) => n.id === 'i1')?.w, 420);
+});
+
+test('Active Outline export includes optional YAML source wikilink and computes companion path', () => {
+  const g = sampleGraph();
+  const { markdown } = serializeActiveOutlineMarkdown(g, {
+    nowIso: '2026-12-23T12:00:00.000Z',
+    sourceNoteName: 'Product Launch',
+  });
+  assert.ok(markdown.includes('source: "[[Product Launch]]"'));
+  assert.equal(getOutlineNotePath('Product Launch.md'), 'Product Launch - Outline.md');
+  assert.equal(
+    getOutlineNotePath('Projects/Brainstorms/Product Launch.md'),
+    'Projects/Brainstorms/Product Launch - Outline.md'
+  );
 });

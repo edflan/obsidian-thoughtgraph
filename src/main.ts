@@ -73,6 +73,55 @@ export default class ThoughtGraphPlugin extends Plugin {
       },
     });
 
+    // Scoped ThoughtGraph canvas commands (available in Command Palette & Obsidian Hotkeys)
+    const addCanvasCommand = (
+      id: string,
+      name: string,
+      run: (view: ThoughtGraphView) => void
+    ): void => {
+      this.addCommand({
+        id,
+        name,
+        checkCallback: (checking: boolean) => {
+          const view = this.app.workspace.getActiveViewOfType(ThoughtGraphView);
+          if (!view) return false;
+          if (!checking) run(view);
+          return true;
+        },
+      });
+    };
+
+    addCanvasCommand('export-active-outline-note', 'Export Active Outline to Note', (view) => {
+      void view.exportActiveOutlineToNote();
+    });
+    addCanvasCommand('copy-active-outline', 'Copy Active Outline to Clipboard', (view) => {
+      void view.copyActiveOutlineToClipboard();
+    });
+    addCanvasCommand('view-freeform', 'Switch View: Freeform', (view) => {
+      view.setViewMode('freeform');
+    });
+    addCanvasCommand('view-tree-lr', 'Switch View: Left → Right', (view) => {
+      view.setViewMode('tree-lr');
+    });
+    addCanvasCommand('view-tree-td', 'Switch View: Top → Down', (view) => {
+      view.setViewMode('tree-td');
+    });
+    addCanvasCommand('view-force', 'Switch View: Force Graph', (view) => {
+      view.setViewMode('force');
+    });
+    addCanvasCommand('view-cycle', 'Cycle Layout View', (view) => {
+      view.cycleViewMode();
+    });
+    addCanvasCommand('fit-to-view', 'Fit All to Screen', (view) => {
+      view.fitToView();
+    });
+    addCanvasCommand('focus-original-questions', 'Focus Original Questions', (view) => {
+      view.focusOriginalQuestions();
+    });
+    addCanvasCommand('toggle-negated-branches', 'Toggle Show / Hide Negated Branches', (view) => {
+      view.toggleShowAllNegated();
+    });
+
     // Folder context menu: "New ThoughtGraph"
     this.registerEvent(
       this.app.workspace.on('file-menu', (menu, file) => {

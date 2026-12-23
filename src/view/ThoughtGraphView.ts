@@ -3,18 +3,24 @@ import {
   HoverParent,
   HoverPopover,
   MarkdownRenderer,
+  MarkdownView,
   Menu,
   Notice,
   TFile,
   TextFileView,
   WorkspaceLeaf,
+  normalizePath,
   setIcon,
 } from 'obsidian';
 import type ThoughtGraphPlugin from '../main';
 import { THOUGHTGRAPH_VIEW_TYPE, type ThoughtGraphData, type ViewMode } from '../types';
 import { createFreshGraph } from '../model/graph';
 import { parseFullCanvasMarkdown } from '../markdown/parser';
-import { serializeFullCanvasMarkdown } from '../markdown/serializer';
+import {
+  getOutlineNotePath,
+  serializeActiveOutlineMarkdown,
+  serializeFullCanvasMarkdown,
+} from '../markdown/serializer';
 import { CanvasController } from './CanvasController';
 import { classifyIncomingFileData } from './sync';
 
@@ -201,6 +207,114 @@ export class ThoughtGraphView extends TextFileView implements HoverParent {
     this.lastSavedMarkdown = null;
     this.hasLoadedOnce = false;
     this.resetRenderComponent();
+  }
+
+  onPaneMenu(menu: Menu, source: 'more-options' | 'tab-header' | string): void {
+    menu.addItem((item) => {
+      item
+        .setTitle('Export Active Outline to Note')
+        .setIcon('file-output')
+        .onClick(() => {
+          void this.exportActiveOutlineToNote();
+        });
+    });
+
+    menu.addItem((item) => {
+      item
+        .setTitle('Copy Active Outline to Clipboard')
+        .setIcon('clipboard-copy')
+        .onClick(() => {
+          void this.copyActiveOutlineToClipboard();
+        });
+    });
+
+    menu.addSeparator();
+    super.onPaneMenu(menu, source);
+  }
+
+  // Public command hooks used by Command Palette & pane menus
+  setViewMode(mode: ViewMode): void {
+    this.controller?.setViewMode(mode);
+  }
+
+  cycleViewMode(): void {
+    this.controller?.cycleViewMode();
+  }
+
+  fitToView(): void {
+    this.controller?.fitToView();
+  }
+
+  focusOriginalQuestions(): void {
+    this.controller?.focusOriginalQuestions();
+  }
+
+  toggleShowAllNegated(): void {
+    this.controller?.toggleShowAllNegated();
+  }
+
+  async exportActiveOutlineToNote(): Promise<TFile | null> {
+    if (!this.controller || !this.file) return null;
+    const graph = this.controller.getGraph();
+    graph.title = this.file.basename;
+
+    const { markdown, activeCount, excludedCount } = serializeActiveOutlineMarkdown(graph, {
+      nowIso: new Date().toISOString(),
+      sourceNoteName: this.file.basename,
+    });
+
+    const outlinePath = normalizePath(getOutlineNotePath(this.file.path));
+    const existing = this.app.vault.getAbstractFileByPath(outlinePath);
+    let targetFile: TFile;
+
+    if (existing instanceof TFile) {
+      await this.app.vault.modify(existing, markdown);
+      targetFile = existing;
+    } else {
+      targetFile = await this.app.vault.create(outlinePath, markdown);
+    }
+
+    // Reuse an already-open Markdown pane for this outline note, or open in a split pane
+    const openLeaf = this.app.workspace
+      .getLeavesOfType('markdown')
+      .find((leaf) => leaf.view instanceof MarkdownView && leaf.view.file?.path === targetFile.path);
+
+    if (openLeaf) {
+      this.app.workspace.setActiveLeaf(openLeaf, { focus: true });
+    } else {
+      const splitLeaf = this.app.workspace.getLeaf('split');
+      await splitLeaf.openFile(targetFile);
+    }
+
+    const excludedNote = excludedCount > 0 ? `, ${excludedCount} negated excluded` : '';
+    new Notice(
+      `Exported active outline to "${targetFile.basename}" (${activeCount} active card${activeCount === 1 ? '' : 's'}${excludedNote})`,
+      3200
+    );
+    return targetFile;
+  }
+
+  async copyActiveOutlineToClipboard(): Promise<void> {
+    if (!this.controller) return;
+    const graph = this.controller.getGraph();
+    if (this.file) {
+      graph.title = this.file.basename;
+    }
+
+    const { markdown, activeCount } = serializeActiveOutlineMarkdown(graph, {
+      nowIso: new Date().toISOString(),
+      sourceNoteName: this.file?.basename,
+    });
+
+    try {
+      await navigator.clipboard.writeText(markdown);
+      new Notice(
+        `Copied active outline to clipboard (${activeCount} active card${activeCount === 1 ? '' : 's'})`,
+        2600
+      );
+    } catch {
+      new Notice('Could not copy active outline to clipboard.', 3200);
+    }
   }
 
   private ensureRenderComponent(): Component {
