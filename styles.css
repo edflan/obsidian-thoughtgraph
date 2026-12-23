@@ -209,6 +209,16 @@
   opacity: 0.42;
 }
 
+.thoughtgraph-view .edge-connected {
+  stroke-width: 2.8;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 3px var(--tg-focus-glow));
+}
+
+.thoughtgraph-view .edge-branch.edge-connected {
+  stroke: var(--tg-focus-ring);
+}
+
 .thoughtgraph-view .edge-selected {
   stroke-width: 3.2 !important;
   filter: drop-shadow(0 0 4px var(--tg-focus-glow));

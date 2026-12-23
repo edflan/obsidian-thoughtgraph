@@ -183,6 +183,7 @@ export class CanvasRenderer {
       { id: 'arrow-branch', colorVar: 'var(--tg-edge-branch)', size: '6.5' },
       { id: 'arrow-relate', colorVar: 'var(--tg-edge-relate)', size: '6.5' },
       { id: 'arrow-negate', colorVar: 'var(--tg-edge-negate)', size: '6.5' },
+      { id: 'arrow-focus', colorVar: 'var(--tg-focus-ring)', size: '6.5' },
       { id: 'arrow-muted', colorVar: 'var(--tg-edge-muted)', size: '6' },
     ];
     for (const m of markers) {
@@ -616,9 +617,17 @@ export class CanvasRenderer {
       }
     }
 
-    const frag = document.createDocumentFragment();
+    const selectedBodyKey = state.selectedNodeId
+      ? `node:${state.selectedNodeId}`
+      : state.selectedBadgeRootId
+        ? `badge:${state.selectedBadgeRootId}`
+        : null;
+
+    const normalFrag = document.createDocumentFragment();
+    const elevatedFrag = document.createDocumentFragment();
+
     for (const item of layouts) {
-      const { edge, toCollapsed, d, midX, midY } = item;
+      const { edge, srcEp, tgtEp, toCollapsed, d, midX, midY } = item;
       const linkHintEntry = linkHintByEdgeId.get(edge.id) ?? null;
       const isMuted =
         toCollapsed ||
@@ -631,6 +640,11 @@ export class CanvasRenderer {
         (state.mode === 'LINK_HINT' &&
           state.linkHintState?.action === 'delete' &&
           Boolean(linkHintEntry));
+      const isConnected =
+        selectedBodyKey !== null &&
+        !isDeleteCandidate &&
+        (`${srcEp.kind}:${srcEp.id}` === selectedBodyKey ||
+          `${tgtEp.kind}:${tgtEp.id}` === selectedBodyKey);
 
       const g = document.createElementNS(SVG_NS, 'g');
 
@@ -646,16 +660,21 @@ export class CanvasRenderer {
       const path = document.createElementNS(SVG_NS, 'path');
       path.setAttribute('d', d);
       let cls = `edge-path edge-${edge.type}`;
-      if (isMuted && !isSelected && !isDeleteCandidate && !linkHintEntry) cls += ' edge-muted';
+      if (isMuted && !isSelected && !isConnected && !isDeleteCandidate && !linkHintEntry) {
+        cls += ' edge-muted';
+      }
+      if (isConnected) cls += ' edge-connected';
       if (isSelected) cls += ' edge-selected';
       if (isDeleteCandidate) cls += ' edge-delete-candidate';
       path.setAttribute('class', cls);
 
       const markerKey = isDeleteCandidate
         ? 'arrow-negate'
-        : isMuted && !isSelected && !linkHintEntry && edge.type !== 'negate'
-          ? 'arrow-muted'
-          : `arrow-${edge.type}`;
+        : isConnected && edge.type === 'branch'
+          ? 'arrow-focus'
+          : isMuted && !isSelected && !isConnected && !linkHintEntry && edge.type !== 'negate'
+            ? 'arrow-muted'
+            : `arrow-${edge.type}`;
       path.setAttribute('marker-end', `url(#${this.svgPrefix}-${markerKey})`);
       g.appendChild(path);
 
@@ -672,7 +691,7 @@ export class CanvasRenderer {
 
         const labelG = document.createElementNS(SVG_NS, 'g');
         labelG.setAttribute('class', 'edge-label-pill');
-        if (isMuted && !isSelected) labelG.setAttribute('opacity', '0.7');
+        if (isMuted && !isSelected && !isConnected) labelG.setAttribute('opacity', '0.7');
 
         const rect = document.createElementNS(SVG_NS, 'rect');
         rect.setAttribute('x', String(midX - approxW / 2));
@@ -713,10 +732,14 @@ export class CanvasRenderer {
         g.appendChild(labelG);
       }
 
-      frag.appendChild(g);
+      if (isConnected || isSelected || isDeleteCandidate) {
+        elevatedFrag.appendChild(g);
+      } else {
+        normalFrag.appendChild(g);
+      }
     }
 
-    this.edgesGroupEl.replaceChildren(frag);
+    this.edgesGroupEl.replaceChildren(normalFrag, elevatedFrag);
     this.renderLinkHintsOverlay(state, layouts);
     this.renderConnectPreview(state);
     return layouts;

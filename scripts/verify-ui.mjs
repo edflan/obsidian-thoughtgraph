@@ -205,6 +205,11 @@ import { serializeFullCanvasMarkdown } from ${JSON.stringify(path.join(repoRoot,
   assert.equal(initialState.cards.length, 7, '2 negated cards collapsed into 1 badge -> 7 visible cards');
   assert.equal(initialState.badges, 1, '1 collapsed negation badge');
   assert.ok(initialState.edges >= 5, 'visible SVG Bezier edges rendered');
+  assert.equal(
+    await page.locator('.edge-path.edge-connected').count(),
+    2,
+    'selecting q1 highlights its 2 connected visible edges'
+  );
 
   const q1 = initialState.cards.find((c) => c.id === 'q1');
   const q2 = initialState.cards.find((c) => c.id === 'q2');
