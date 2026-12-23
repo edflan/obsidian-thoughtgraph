@@ -70,7 +70,7 @@ Extracted all pure, DOM-free logic into typed TypeScript modules with 17/17 unit
 - `src/markdown/parser.ts`, `src/markdown/serializer.ts` + `tests/markdown.test.ts`
 - `src/layout/structured.ts`, `src/layout/physics.ts` + `tests/layout.test.ts`
 
-### Phase 2 — Obsidian `TextFileView` & Full Canvas Parity *(In Progress)*
+### Phase 2 — Obsidian `TextFileView` & Full Canvas Parity *(Completed)*
 Agreed design decisions:
 - **Chrome & Controls:** Native Obsidian pane header actions (`addAction`: View selector `Menu`, Negated reveal toggle, Shortcuts drawer toggle `?`, Open as Markdown) + slim bottom Vim status bar; on-demand floating Search bar (`/` / `Mod+F`) and Edge Inspector pill; slim collapsible Quick Reference side drawer inside the pane (`?`).
 - **Obsidian Vim & Hotkey Coexistence:** Strict pane scoping (`this.contentEl` / `this.scope`). Pass all `Mod+*` / `Ctrl+*` chords through to Obsidian except Undo/Redo (`Mod+Z`, `Mod+Shift+Z`, `Ctrl+R`) and Search (`Mod+F`, plus `Ctrl+N`/`Ctrl+P` in Search). Unbind standalone theme key `t`.
