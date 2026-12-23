@@ -276,6 +276,45 @@ import { serializeFullCanvasMarkdown } from ${JSON.stringify(path.join(repoRoot,
   const willChange = await page.locator('.tg-world').evaluate((el) => getComputedStyle(el).willChange);
   assert.equal(willChange, 'auto', 'tg-world must not use permanent will-change: transform');
 
+  // - Width-only card resize via drag handle, Markdown w: serialization, double-click reset, and > / < keys
+  await page.locator('.node-card[data-node-id="i1"]').hover();
+  const handleBox = await page.locator('.node-card[data-node-id="i1"] .node-resize-handle').boundingBox();
+  await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(handleBox.x + handleBox.width / 2 + 90, handleBox.y + handleBox.height / 2, { steps: 4 });
+  await page.mouse.up();
+
+  const resizeCheck = await page.evaluate(() => {
+    const ctrl = window.__ctrl;
+    const md = window.__TG__.serializeFullCanvasMarkdown(ctrl.getGraph());
+    const i1 = ctrl.getGraph().nodes.find((n) => n.id === 'i1');
+    const q1 = ctrl.getGraph().nodes.find((n) => n.id === 'q1');
+    return {
+      viewMode: ctrl.getViewMode(),
+      i1W: i1.w,
+      q1W: q1.w,
+      hasI1WidthMeta: /<!-- pos: [^;]+; w: \d+ --> \^i1/.test(md),
+      hasQ1WidthMeta: /; w: \d+ --> \^q1/.test(md),
+    };
+  });
+  assert.equal(resizeCheck.viewMode, 'tree-lr', 'resizing must keep structured tree-lr view active');
+  assert.ok(resizeCheck.i1W > 300, `expected resized i1 width > 300, got ${resizeCheck.i1W}`);
+  assert.equal(resizeCheck.q1W, undefined);
+  assert.equal(resizeCheck.hasI1WidthMeta, true, 'resized card serializes ; w: metadata');
+  assert.equal(resizeCheck.hasQ1WidthMeta, false, 'default-sized card omits w: metadata');
+
+  // Double-click resize handle resets card back to default width and removes w:
+  await page.locator('.node-card[data-node-id="i1"]').hover();
+  await page.locator('.node-card[data-node-id="i1"] .node-resize-handle').dblclick();
+  const afterResetW = await page.evaluate(() => window.__ctrl.getGraph().nodes.find((n) => n.id === 'i1').w);
+  assert.equal(afterResetW, undefined, 'double-clicking resize handle resets width to default');
+
+  // Keyboard > widens and < narrows back to default
+  await page.keyboard.press('>');
+  assert.equal(await page.evaluate(() => window.__ctrl.getGraph().nodes.find((n) => n.id === 'i1').w), 288);
+  await page.keyboard.press('<');
+  assert.equal(await page.evaluate(() => window.__ctrl.getGraph().nodes.find((n) => n.id === 'i1').w), undefined);
+
   // 2. Test Obsidian hotkey pass-through (Mod+P passes to window, t is unbound)
   await page.keyboard.press('Control+p');
   await page.keyboard.press('t');

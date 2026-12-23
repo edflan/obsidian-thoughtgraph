@@ -284,6 +284,51 @@
   z-index: 35 !important;
 }
 
+.thoughtgraph-view .node-card.resizing {
+  box-shadow: var(--tg-shadow-md);
+  z-index: 35 !important;
+}
+
+.thoughtgraph-view .node-resize-handle {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: -5px;
+  width: 10px;
+  cursor: ew-resize;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+
+.thoughtgraph-view .node-resize-handle::after {
+  content: '';
+  width: 3px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--tg-border-strong);
+  transition: background 0.14s, height 0.14s;
+}
+
+.thoughtgraph-view .node-card:hover .node-resize-handle,
+.thoughtgraph-view .node-card.resizing .node-resize-handle {
+  opacity: 1;
+}
+
+.thoughtgraph-view .node-resize-handle:hover::after,
+.thoughtgraph-view .node-card.resizing .node-resize-handle::after {
+  background: var(--tg-focus-ring);
+  height: 30px;
+}
+
+.thoughtgraph-view .node-card.editing .node-resize-handle,
+.thoughtgraph-view .node-card.dragging .node-resize-handle {
+  display: none;
+}
+
 /* Keep :where() specificity low on border/shadow so .selected/.is-negated/.delete-link-target win cleanly */
 .thoughtgraph-view .node-card:where(.type-question) {
   background: var(--tg-q-bg);
@@ -651,7 +696,8 @@
 }
 
 .thoughtgraph-view .node-card.editing .node-actions,
-.thoughtgraph-view .node-card.dragging .node-actions {
+.thoughtgraph-view .node-card.dragging .node-actions,
+.thoughtgraph-view .node-card.resizing .node-actions {
   opacity: 0 !important;
   pointer-events: none !important;
 }

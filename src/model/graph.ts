@@ -1,4 +1,7 @@
 import {
+  CARD_DEFAULT_W,
+  CARD_MAX_W,
+  CARD_MIN_W,
   MAX_HISTORY,
   type BodyKind,
   type EdgeType,
@@ -763,6 +766,37 @@ export function executeDeleteRange(
   }
 
   return { deletedNodeIds, relinkedCount, nextSelection };
+}
+
+export function setNodeWidth(
+  graph: ThoughtGraphData,
+  nodeId: string,
+  width: number | null
+): number | undefined {
+  const node = getNode(graph, nodeId);
+  if (!node) return undefined;
+  if (width === null) {
+    delete node.w;
+    return undefined;
+  }
+  const clamped = Math.round(Math.max(CARD_MIN_W, Math.min(CARD_MAX_W, width)));
+  if (Math.abs(clamped - CARD_DEFAULT_W) <= 8) {
+    delete node.w;
+    return undefined;
+  }
+  node.w = clamped;
+  return node.w;
+}
+
+export function nudgeNodeWidth(
+  graph: ThoughtGraphData,
+  nodeId: string,
+  delta: number
+): number | undefined {
+  const node = getNode(graph, nodeId);
+  if (!node) return undefined;
+  const current = node.w ?? CARD_DEFAULT_W;
+  return setNodeWidth(graph, nodeId, current + delta);
 }
 
 /**

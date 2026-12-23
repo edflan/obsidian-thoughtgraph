@@ -140,3 +140,18 @@ test('serializeActiveOutlineMarkdown excludes negated branches, formats sub-ques
   assert.equal(markdown.includes('Hire ad agency'), false, 'cascaded negated child must be excluded');
   assert.equal(sanitizeFilename('Launch "Alpha" / Notes!'), 'launch-alpha-notes');
 });
+
+test('optional node width (w:) serializes ONLY for resized cards and round-trips cleanly', () => {
+  const g = sampleGraph();
+  g.nodes[1].w = 420; // resize only i1
+
+  const md = serializeFullCanvasMarkdown(g, { nowIso: '2026-12-23T12:00:00.000Z' });
+  // Default-sized q1 has NO w: metadata
+  assert.ok(md.includes('<!-- pos: -300,0 --> ^q1'));
+  // Resized i1 includes ; w: 420 inside existing pos comment
+  assert.ok(md.includes('<!-- pos: 50,-120; w: 420 --> ^i1'));
+
+  const parsed = parseFullCanvasMarkdown(md);
+  assert.equal(parsed.nodes.find((n) => n.id === 'q1')?.w, undefined);
+  assert.equal(parsed.nodes.find((n) => n.id === 'i1')?.w, 420);
+});

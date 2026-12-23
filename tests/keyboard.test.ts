@@ -105,6 +105,7 @@ function createMockHost(overrides: {
     spawnChildNode: (pid, type) => calls.push(`spawnChild:${pid}:${type}`),
     spawnStandaloneQuestion: () => calls.push('spawnRoot'),
     toggleNodeType: (id) => calls.push(`toggleType:${id}`),
+    nudgeNodeWidth: (id, delta) => calls.push(`nudgeWidth:${id}:${delta}`),
     deleteNode: (id) => calls.push(`deleteNode:${id}`),
     deleteBranch: (id) => calls.push(`deleteBranch:${id}`),
     deleteEdge: (id) => calls.push(`deleteEdge:${id}`),

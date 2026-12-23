@@ -1,4 +1,5 @@
 import {
+  CARD_DEFAULT_W,
   THOUGHTGRAPH_FORMAT,
   type GraphNode,
   type NegationState,
@@ -70,7 +71,11 @@ export function serializeFullCanvasMarkdown(
     const typeLabel = n.type === 'question' ? 'Question' : 'Idea';
     const tagStr = n.type === 'question' ? '#question' : '#idea';
     const negTag = isNeg ? ' #negated' : '';
-    const posMeta = `<!-- pos: ${Math.round(n.x)},${Math.round(n.y)} -->`;
+    const customW =
+      typeof n.w === 'number' && Math.round(n.w) !== CARD_DEFAULT_W
+        ? `; w: ${Math.round(n.w)}`
+        : '';
+    const posMeta = `<!-- pos: ${Math.round(n.x)},${Math.round(n.y)}${customW} -->`;
     const rawLines = (n.text || '').split('\n');
 
     if (rawLines.length === 1) {

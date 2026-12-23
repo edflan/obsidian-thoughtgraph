@@ -18,6 +18,8 @@ import {
   mergeDuplicateNode,
   nextEdgeId,
   nextNodeId,
+  nudgeNodeWidth,
+  setNodeWidth,
   spawnChildNode,
   spawnStandaloneQuestion,
   syncCounters,
@@ -491,4 +493,22 @@ test('navigation: spatial hjkl, chain gu/gd with trail memory, siblings gn/gp, a
   assert.equal(h30.length, 30);
   assert.equal(new Set(h30).size, 30);
   assert.equal(h30[0].length, 2);
+});
+
+test('setNodeWidth & nudgeNodeWidth clamp bounds, snap near default back to undefined, and reset cleanly', () => {
+  const g = createFreshGraph('Resize Test');
+  assert.equal(g.nodes[0].w, undefined);
+
+  assert.equal(nudgeNodeWidth(g, 'q1', 40), 288);
+  assert.equal(g.nodes[0].w, 288);
+
+  // Nudging back to default (248) strips w completely
+  assert.equal(nudgeNodeWidth(g, 'q1', -40), undefined);
+  assert.equal('w' in g.nodes[0], false);
+
+  // Clamping min & max
+  assert.equal(setNodeWidth(g, 'q1', 9999), 640);
+  assert.equal(setNodeWidth(g, 'q1', 50), 180);
+  assert.equal(setNodeWidth(g, 'q1', null), undefined);
+  assert.equal('w' in g.nodes[0], false);
 });

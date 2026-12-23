@@ -147,6 +147,7 @@ export interface KeyboardHost {
   spawnChildNode(parentId: string, type: NodeType): void;
   spawnStandaloneQuestion(): void;
   toggleNodeType(nodeId: string): void;
+  nudgeNodeWidth(nodeId: string, delta: number): void;
   deleteNode(nodeId: string): void;
   deleteBranch(rootId: string): void;
   deleteEdge(edgeId: string): void;
@@ -511,6 +512,16 @@ export function handleCanvasKeydown(evt: KeyEventLike, host: KeyboardHost): bool
     case '~': {
       const nid = host.getSelectedNodeId();
       if (nid) host.toggleNodeType(nid);
+      return true;
+    }
+    case '>': {
+      const nid = host.getSelectedNodeId();
+      if (nid) host.nudgeNodeWidth(nid, 40);
+      return true;
+    }
+    case '<': {
+      const nid = host.getSelectedNodeId();
+      if (nid) host.nudgeNodeWidth(nid, -40);
       return true;
     }
     case 'b': {

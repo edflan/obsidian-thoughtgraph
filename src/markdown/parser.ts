@@ -1,4 +1,7 @@
 import {
+  CARD_DEFAULT_W,
+  CARD_MAX_W,
+  CARD_MIN_W,
   isValidViewMode,
   type EdgeType,
   type GraphEdge,
@@ -143,14 +146,25 @@ export function parseFullCanvasMarkdown(
       lastLine = lastLine.slice(0, idMatch.index);
     }
 
-    // Extract <!-- pos: x,y -->
+    // Extract <!-- pos: x,y --> or <!-- pos: x,y; w: width -->
     let x: number | null = null;
     let y: number | null = null;
+    let w: number | undefined;
     const posMatch =
-      /\s*<!--\s*pos:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*-->\s*$/.exec(lastLine);
+      /\s*<!--\s*pos:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)(?:\s*;\s*w:\s*(\d+(?:\.\d+)?))?\s*-->\s*$/.exec(
+        lastLine
+      );
     if (posMatch) {
       x = Number(posMatch[1]);
       y = Number(posMatch[2]);
+      if (posMatch[3] !== undefined) {
+        const parsedW = Math.round(
+          Math.max(CARD_MIN_W, Math.min(CARD_MAX_W, Number(posMatch[3])))
+        );
+        if (parsedW !== CARD_DEFAULT_W) {
+          w = parsedW;
+        }
+      }
       lastLine = lastLine.slice(0, posMatch.index);
     }
     block[lastIdx] = lastLine;
@@ -200,6 +214,7 @@ export function parseFullCanvasMarkdown(
       text: cleanedLines.join('\n').trimEnd(),
       x: x ?? 0,
       y: y ?? 0,
+      ...(w !== undefined ? { w } : {}),
       _needsPos: x === null || y === null,
     });
   }
@@ -254,12 +269,13 @@ export function parseFullCanvasMarkdown(
     }
   }
 
-  const nodes: GraphNode[] = drafts.map(({ id, type, text, x, y }) => ({
+  const nodes: GraphNode[] = drafts.map(({ id, type, text, x, y, w }) => ({
     id,
     type,
     text,
     x,
     y,
+    ...(w !== undefined ? { w } : {}),
   }));
 
   const graph: ThoughtGraphData = {

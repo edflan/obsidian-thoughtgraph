@@ -1,11 +1,12 @@
 import {
+  CARD_DEFAULT_W,
   isStructuredView,
   type HistorySnapshot,
   type NegationState,
   type ThoughtGraphData,
   type ViewMode,
 } from '../types';
-import { cloneGraph, getNode } from '../model/graph';
+import { cloneGraph, getNode, setNodeWidth } from '../model/graph';
 import {
   computeZoomAtCamera,
   screenToWorld,
@@ -16,7 +17,7 @@ import {
 import type { CanvasMode, ConnectState } from './keyboard';
 
 export interface ActiveDragState {
-  kind: 'pan' | 'node' | 'badge';
+  kind: 'pan' | 'node' | 'badge' | 'resize';
   id?: string;
   startClientX: number;
   startClientY: number;
@@ -24,6 +25,7 @@ export interface ActiveDragState {
   startCamY?: number;
   startWorldX?: number;
   startWorldY?: number;
+  startWidth?: number;
   startPositions?: Map<string, Point>;
   snapshot?: HistorySnapshot;
   moved: boolean;
@@ -61,8 +63,10 @@ export interface InteractionHost {
   switchStructuredToFreeformOnDrag(): void;
   commitDragSnapshot(snapshot: HistorySnapshot): void;
   syncPositionsToDOM(): void;
+  onCardWidthLiveChanged(nodeId: string): void;
   renderConnectPreview(): void;
   setDraggingCardClass(nodeId: string, dragging: boolean): void;
+  setResizingCardClass(nodeId: string, resizing: boolean): void;
   wakePhysics(boost: number): void;
 }
 
@@ -172,6 +176,8 @@ export class CanvasInteractions {
         }
         if (this.dragging.kind === 'node' && this.dragging.id) {
           this.host.setDraggingCardClass(this.dragging.id, true);
+        } else if (this.dragging.kind === 'resize' && this.dragging.id) {
+          this.host.setResizingCardClass(this.dragging.id, true);
         }
       }
 
@@ -184,6 +190,18 @@ export class CanvasInteractions {
           x: (this.dragging.startCamX ?? cam.x) + dx,
           y: (this.dragging.startCamY ?? cam.y) + dy,
         });
+      } else if (this.dragging.kind === 'resize' && this.dragging.id) {
+        const graph = this.host.getGraph();
+        const n = getNode(graph, this.dragging.id);
+        if (n) {
+          const startW = this.dragging.startWidth ?? CARD_DEFAULT_W;
+          const rawW = startW + dx / cam.zoom;
+          const appliedW = setNodeWidth(graph, n.id, rawW) ?? CARD_DEFAULT_W;
+          if (!isStructuredView(this.host.getViewMode())) {
+            n.x = Math.round((this.dragging.startWorldX ?? n.x) + (appliedW - startW) / 2);
+          }
+          this.host.onCardWidthLiveChanged(n.id);
+        }
       } else if (this.dragging.kind === 'node' && this.dragging.id) {
         const n = getNode(this.host.getGraph(), this.dragging.id);
         if (n) {
@@ -216,6 +234,11 @@ export class CanvasInteractions {
 
       if (d.kind === 'node' && d.id) {
         this.host.setDraggingCardClass(d.id, false);
+        if (d.moved && d.snapshot) {
+          this.host.commitDragSnapshot(d.snapshot);
+        }
+      } else if (d.kind === 'resize' && d.id) {
+        this.host.setResizingCardClass(d.id, false);
         if (d.moved && d.snapshot) {
           this.host.commitDragSnapshot(d.snapshot);
         }
@@ -275,6 +298,35 @@ export class CanvasInteractions {
       () => window.removeEventListener('pointercancel', onWindowPointerUp),
       () => window.removeEventListener('blur', onWindowPointerUp)
     );
+  }
+
+  onCardResizePointerDown(e: PointerEvent, nodeId: string): void {
+    if (e.button !== 0) return;
+    if (this.host.getMode() !== 'NORMAL') return;
+    e.stopPropagation();
+    e.preventDefault();
+    this.host.focusViewport();
+
+    const graph = this.host.getGraph();
+    const node = getNode(graph, nodeId);
+    if (!node) return;
+
+    this.host.selectNode(nodeId);
+    this.lastCardDown = null;
+    this.dragging = {
+      kind: 'resize',
+      id: nodeId,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startWorldX: node.x,
+      startWorldY: node.y,
+      startWidth: node.w ?? CARD_DEFAULT_W,
+      snapshot: {
+        graph: cloneGraph(graph),
+        viewMode: this.host.getViewMode(),
+      },
+      moved: false,
+    };
   }
 
   onCardPointerDown(e: PointerEvent, nodeId: string): void {

@@ -10,6 +10,8 @@ export const VIEW_MODES: readonly ViewMode[] = ['freeform', 'tree-lr', 'tree-td'
 
 export const MAX_HISTORY = 80;
 export const CARD_DEFAULT_W = 248;
+export const CARD_MIN_W = 180;
+export const CARD_MAX_W = 640;
 export const CARD_DEFAULT_H = 88;
 export const BADGE_DEFAULT_W = 156;
 export const BADGE_DEFAULT_H = 34;
@@ -28,6 +30,8 @@ export interface GraphNode {
   text: string;
   x: number;
   y: number;
+  /** Optional custom card width in px; omitted when using default width (`CARD_DEFAULT_W`). */
+  w?: number;
 }
 
 export interface GraphEdge {

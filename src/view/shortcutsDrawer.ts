@@ -35,6 +35,7 @@ const SHORTCUT_SECTIONS: ShortcutSection[] = [
       { label: 'Branch Idea / Question', keys: ['o', 'O'], sep: '/' },
       { label: 'New root Question', keys: ['q'] },
       { label: 'Switch Question ↔ Idea', keys: ['~', 'ct'], sep: '/' },
+      { label: 'Widen / narrow card width', keys: ['>', '<'], sep: '/' },
       { label: 'Link: branch / relate / negate', keys: ['b', 'r', '!'], sep: '/' },
       { label: 'Mark as duplicate & merge', keys: ['m'] },
       { label: 'Expand / collapse negated', keys: ['z', 'a'] },

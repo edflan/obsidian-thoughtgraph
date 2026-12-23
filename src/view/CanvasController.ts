@@ -28,6 +28,8 @@ import {
   getEdge,
   getNode,
   mergeDuplicateNode as mergeDuplicateNodeModel,
+  nudgeNodeWidth as nudgeNodeWidthModel,
+  setNodeWidth as setNodeWidthModel,
   spawnChildNode as spawnChildNodeModel,
   spawnStandaloneQuestion as spawnStandaloneQuestionModel,
   syncCounters,
@@ -185,6 +187,9 @@ export class CanvasController {
         getFile: env.getFile,
         renderMarkdown: env.renderMarkdown,
         onCardPointerDown: (e, nodeId) => this.interactions.onCardPointerDown(e, nodeId),
+        onCardResizePointerDown: (e, nodeId) =>
+          this.interactions.onCardResizePointerDown(e, nodeId),
+        onCardResizeReset: (nodeId) => this.resetNodeWidth(nodeId),
         onCardDoubleClick: (nodeId) => this.startEditingNode(nodeId, 'normal'),
         onBadgePointerDown: (e, rootId) => this.interactions.onBadgePointerDown(e, rootId),
         onToggleNodeType: (nodeId) => {
@@ -297,9 +302,12 @@ export class CanvasController {
         this.markDirty();
       },
       syncPositionsToDOM: () => this.renderer.syncPositionsToDOM(this.getRenderSnapshot()),
+      onCardWidthLiveChanged: () => this.handleLiveCardResize(),
       renderConnectPreview: () => this.renderer.renderConnectPreview(this.getRenderSnapshot()),
       setDraggingCardClass: (nodeId, dragging) =>
         this.renderer.setDraggingCardClass(nodeId, dragging),
+      setResizingCardClass: (nodeId, resizing) =>
+        this.renderer.setResizingCardClass(nodeId, resizing),
       wakePhysics: (boost) => this.wakePhysics(boost),
     });
 
@@ -841,6 +849,42 @@ export class CanvasController {
     this.wakePhysics(0.9);
     this.ensureNodeInView(node.x, node.y);
     this.startEditingNode(node.id, 'insert');
+  }
+
+  private handleLiveCardResize(): void {
+    this.renderer.syncPositionsToDOM(this.getRenderSnapshot());
+    this.renderer.measureVisibleBodies(this.nodeSizes);
+    if (isStructuredView(this.viewMode)) {
+      applyStructuredLayout(this.graph, this.viewMode, this.negation, this.nodeSizes);
+      this.renderer.syncPositionsToDOM(this.getRenderSnapshot());
+    } else {
+      this.renderer.renderEdges(this.getRenderSnapshot());
+    }
+    this.wakePhysics(0.5);
+  }
+
+  private resetNodeWidth(nodeId: string): void {
+    const node = getNode(this.graph, nodeId);
+    if (!node || node.w === undefined) return;
+    this.pushHistory();
+    setNodeWidthModel(this.graph, nodeId, null);
+    this.markDirty();
+    this.recomputeAndRender();
+    this.wakePhysics(0.5);
+    this.env.notify('Reset card width to default');
+  }
+
+  private nudgeNodeWidth(nodeId: string, delta: number): void {
+    const node = getNode(this.graph, nodeId);
+    if (!node) return;
+    const prevW = node.w;
+    const snap = cloneGraph(this.graph);
+    const nextW = nudgeNodeWidthModel(this.graph, nodeId, delta);
+    if (nextW === prevW) return;
+    this.history.push(snap, this.viewMode);
+    this.markDirty();
+    this.recomputeAndRender();
+    this.wakePhysics(0.5);
   }
 
   private toggleNodeType(nodeId: string): void {
@@ -1773,6 +1817,7 @@ export class CanvasController {
       spawnChildNode: (pid, type) => this.spawnChildNode(pid, type),
       spawnStandaloneQuestion: () => this.spawnStandaloneQuestion(),
       toggleNodeType: (id) => this.toggleNodeType(id),
+      nudgeNodeWidth: (id, delta) => this.nudgeNodeWidth(id, delta),
       deleteNode: (id) => this.deleteNode(id),
       deleteBranch: (id) => this.deleteBranch(id),
       deleteEdge: (id) => this.deleteEdge(id),

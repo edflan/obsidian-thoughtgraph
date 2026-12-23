@@ -62,6 +62,8 @@ export interface RendererCallbacks {
   /** Optional Obsidian MarkdownRenderer.render hook for resting card text. */
   renderMarkdown?: (markdown: string, targetEl: HTMLElement) => void | Promise<void>;
   onCardPointerDown: (e: PointerEvent, nodeId: string) => void;
+  onCardResizePointerDown: (e: PointerEvent, nodeId: string) => void;
+  onCardResizeReset: (nodeId: string) => void;
   onCardDoubleClick: (nodeId: string) => void;
   onBadgePointerDown: (e: PointerEvent, rootId: string) => void;
   onToggleNodeType: (nodeId: string) => void;
@@ -261,6 +263,9 @@ export class CanvasRenderer {
       card.dataset.nodeId = node.id;
       card.style.left = `${node.x}px`;
       card.style.top = `${node.y}px`;
+      if (typeof node.w === 'number') {
+        card.style.width = `${Math.round(node.w)}px`;
+      }
 
       if (isRootQuestion) card.classList.add('is-root-question');
       if (isNegated) card.classList.add('is-negated');
@@ -462,6 +467,19 @@ export class CanvasRenderer {
       actions.appendChild(mkAct('Dup', 'Mark as duplicate of another card (m)', '', () => this.callbacks.onStartConnect(node.id, 'duplicate')));
       actions.appendChild(mkAct('✕', 'Delete card (dd)', 'del', () => this.callbacks.onDeleteNode(node.id)));
       card.appendChild(actions);
+
+      // Right-edge width resize handle (drag to resize, double-click to reset to default width)
+      const resizeHandle = document.createElement('div');
+      resizeHandle.className = 'node-resize-handle';
+      resizeHandle.title = 'Drag to resize width · Double-click to reset';
+      resizeHandle.addEventListener('pointerdown', (e) =>
+        this.callbacks.onCardResizePointerDown(e, node.id)
+      );
+      resizeHandle.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        this.callbacks.onCardResizeReset(node.id);
+      });
+      card.appendChild(resizeHandle);
 
       // Mode hint badges on card
       if (state.mode === 'JUMP' && state.jumpState) {
@@ -786,6 +804,7 @@ export class CanvasRenderer {
       if (n) {
         card.style.left = `${n.x}px`;
         card.style.top = `${n.y}px`;
+        card.style.width = typeof n.w === 'number' ? `${Math.round(n.w)}px` : '';
       }
     }
     for (const badge of Array.from(this.nodesLayerEl.querySelectorAll<HTMLElement>('.neg-badge'))) {
@@ -797,6 +816,15 @@ export class CanvasRenderer {
       }
     }
     this.renderEdges(state);
+  }
+
+  setResizingCardClass(nodeId: string, resizing: boolean): void {
+    const cardEl = this.nodesLayerEl.querySelector<HTMLElement>(
+      `.node-card[data-node-id="${nodeId}"]`
+    );
+    if (cardEl) {
+      cardEl.classList.toggle('resizing', resizing);
+    }
   }
 
   setDraggingCardClass(nodeId: string, dragging: boolean): void {
