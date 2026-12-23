@@ -1,0 +1,142 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import type { ThoughtGraphData } from '../src/types';
+import { createInitialThoughtGraphMarkdown, hasThoughtGraphFrontmatter } from '../src/markdown/frontmatter';
+import { parseFullCanvasMarkdown } from '../src/markdown/parser';
+import {
+  sanitizeFilename,
+  serializeActiveOutlineMarkdown,
+  serializeFullCanvasMarkdown,
+} from '../src/markdown/serializer';
+
+function sampleGraph(): ThoughtGraphData {
+  return {
+    title: 'Launch "Alpha" \\ Notes',
+    createdAt: '2026-12-23T10:00:00.000Z',
+    updatedAt: '2026-12-23T12:00:00.000Z',
+    viewMode: 'tree-lr',
+    nodes: [
+      { id: 'q1', type: 'question', text: 'How do we launch?', x: -300, y: 0 },
+      {
+        id: 'i1',
+        type: 'idea',
+        text: 'Publish single-file demo\nWith [[Obsidian]] round-trip',
+        x: 50,
+        y: -120,
+      },
+      { id: 'q2', type: 'question', text: 'What hooks readers fast?', x: 400, y: -120 },
+      {
+        id: 'i2',
+        type: 'idea',
+        text: 'Run expensive paid ads\nAcross social channels',
+        x: 50,
+        y: 140,
+      },
+      { id: 'i3', type: 'idea', text: 'Hire ad agency', x: 400, y: 140 },
+      { id: 'i4', type: 'idea', text: 'Zero marketing budget', x: 50, y: 300 },
+    ],
+    edges: [
+      { id: 'e1', source: 'q1', target: 'i1', type: 'branch', label: '' },
+      { id: 'e2', source: 'i1', target: 'q2', type: 'branch', label: '' },
+      { id: 'e3', source: 'q1', target: 'i2', type: 'branch', label: '' },
+      { id: 'e4', source: 'i2', target: 'i3', type: 'branch', label: '' },
+      { id: 'e5', source: 'i4', target: 'i2', type: 'negate', label: 'budget "cap"' },
+      { id: 'e6', source: 'q2', target: 'i4', type: 'relate', label: 'constraint' },
+    ],
+    nextQuestionNum: 3,
+    nextIdeaNum: 5,
+    nextEdgeNum: 7,
+  };
+}
+
+test('serializeFullCanvasMarkdown -> parseFullCanvasMarkdown is lossless across multiline, negation, labels, and viewMode', () => {
+  const original = sampleGraph();
+  const md = serializeFullCanvasMarkdown(original, { nowIso: '2026-12-23T12:00:00.000Z' });
+
+  assert.equal(hasThoughtGraphFrontmatter(md), true);
+  assert.ok(md.includes('view: tree-lr'));
+  assert.ok(md.includes('~~**Idea** #idea #negated: Run expensive paid ads~~'));
+  assert.ok(md.includes('  ~~Across social channels~~ <!-- pos: 50,140 --> ^i2'));
+  assert.ok(md.includes('[[#^i4]] --(negates: "budget \\"cap\\"")--> [[#^i2]]'));
+
+  const parsed = parseFullCanvasMarkdown(md, { nowIso: '2026-12-23T12:00:00.000Z' });
+  assert.equal(parsed.title, original.title);
+  assert.equal(parsed.viewMode, 'tree-lr');
+  assert.equal(parsed.createdAt, original.createdAt);
+  assert.equal(parsed.updatedAt, original.updatedAt);
+  assert.deepEqual(parsed.nodes, original.nodes);
+  assert.deepEqual(parsed.edges, original.edges);
+  assert.equal(parsed.nextQuestionNum, 3);
+  assert.equal(parsed.nextIdeaNum, 5);
+  assert.equal(parsed.nextEdgeNum, 7);
+});
+
+test('parseFullCanvasMarkdown handles initial template, hand-edited nodes lacking coordinates, and empty Nodes section', () => {
+  const initial = createInitialThoughtGraphMarkdown('My First Map', 'tree-td', '2026-12-23T00:00:00.000Z');
+  const parsedInitial = parseFullCanvasMarkdown(initial);
+  assert.equal(parsedInitial.title, 'My First Map');
+  assert.equal(parsedInitial.viewMode, 'tree-td');
+  assert.equal(parsedInitial.nodes.length, 1);
+  assert.equal(parsedInitial.nodes[0].id, 'q1');
+
+  // Hand-edited Markdown where new nodes omit <!-- pos: x,y --> and ^id
+  const handEdited = [
+    '---',
+    'title: "Hand Edited"',
+    'format: brainstorm-canvas-v1',
+    '---',
+    '',
+    '## Nodes',
+    '',
+    '- **Question** #question: Root? <!-- pos: 100,200 --> ^q1',
+    '- **Idea** #idea: Added in Markdown without pos ^i1',
+    '- **Idea** #idea: Standalone without id or pos',
+    '',
+    '## Links',
+    '',
+    '- [[#^q1]] --(branches)--> [[#^i1]]',
+    '- [[#^q1]] --(branches)--> [[#^q1]]', // self-loop ignored
+    '- [[#^q1]] --(relates to)--> [[#^missing]]', // dangling endpoint ignored
+  ].join('\n');
+
+  const parsedHand = parseFullCanvasMarkdown(handEdited);
+  assert.equal(parsedHand.nodes.length, 3);
+  const child = parsedHand.nodes.find((n) => n.id === 'i1');
+  assert.ok(child);
+  assert.equal(child.x, 400, 'auto-placed relative to positioned branch parent q1 (100 + 300)');
+  assert.equal(child.y, 200);
+  const autoNode = parsedHand.nodes[2];
+  assert.equal(autoNode.id, 'i2');
+  assert.equal(typeof autoNode.x, 'number');
+  assert.equal(parsedHand.edges.length, 1);
+
+  // Empty ## Nodes section loads cleanly unless requireNodes is set
+  const emptyNodes = '---\nformat: brainstorm-canvas-v1\n---\n\n## Nodes\n\n## Links\n';
+  const parsedEmpty = parseFullCanvasMarkdown(emptyNodes);
+  assert.equal(parsedEmpty.nodes.length, 0);
+  assert.throws(() => parseFullCanvasMarkdown(emptyNodes, { requireNodes: true }));
+
+  // Non-canvas markdown without ## Nodes throws cleanly
+  assert.throws(() => parseFullCanvasMarkdown('# Regular Note\n\nJust prose.\n'));
+});
+
+test('serializeActiveOutlineMarkdown excludes negated branches, formats sub-questions and relate links, and handles DAG re-visits', () => {
+  const g = sampleGraph();
+  // Add a DAG branch edge so q2 is reached twice in the outline
+  g.edges.push({ id: 'e7', source: 'q1', target: 'q2', type: 'branch', label: '' });
+
+  const { markdown, activeCount, excludedCount } = serializeActiveOutlineMarkdown(g, {
+    nowIso: '2026-12-23T12:00:00.000Z',
+  });
+
+  assert.equal(activeCount, 4);
+  assert.equal(excludedCount, 2);
+  assert.ok(markdown.includes('## Question: How do we launch? ^q1'));
+  assert.ok(markdown.includes('- Publish single-file demo'));
+  assert.ok(markdown.includes('  With [[Obsidian]] round-trip ^i1'));
+  assert.ok(markdown.includes('  - **Question:** What hooks readers fast? *(constraint: [[#^i4|Zero marketing budget]])* ^q2'));
+  assert.ok(markdown.includes('- *(see [[#^q2|What hooks readers fast?]])*'));
+  assert.equal(markdown.includes('Run expensive paid ads'), false, 'negated node must be excluded');
+  assert.equal(markdown.includes('Hire ad agency'), false, 'cascaded negated child must be excluded');
+  assert.equal(sanitizeFilename('Launch "Alpha" / Notes!'), 'launch-alpha-notes');
+});
