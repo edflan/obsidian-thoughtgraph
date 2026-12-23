@@ -1,0 +1,10 @@
+{
+  "id": "thoughtgraph",
+  "name": "ThoughtGraph",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Keyboard-first visual brainstorming canvas with non-destructive negation, Left-to-Right branching views, and lossless Obsidian Markdown storage.",
+  "author": "ThoughtGraph Contributors",
+  "authorUrl": "",
+  "isDesktopOnly": true
+}

@@ -1,0 +1,13 @@
+# Dependencies & build output
+node_modules/
+main.js
+*.js.map
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

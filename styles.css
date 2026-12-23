@@ -1,0 +1,61 @@
+/* Scoped strictly under .thoughtgraph-view so zero styles leak into Obsidian */
+.thoughtgraph-view {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  padding: 0 !important;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+
+  /* Semantic ThoughtGraph accents harmonized with Obsidian's Light/Dark themes */
+  --tg-q-bg: #fffdf5;
+  --tg-q-border: #d9a03b;
+  --tg-q-pill-bg: #fef3c7;
+  --tg-q-pill-text: #92400e;
+  --tg-q-root-bg: #fff7dc;
+  --tg-q-root-border: #c27803;
+  --tg-q-root-accent: #d97706;
+  --tg-q-root-pill-bg: #d97706;
+  --tg-q-root-pill-text: #ffffff;
+
+  --tg-i-bg: var(--background-primary);
+  --tg-i-border: var(--background-modifier-border);
+  --tg-i-pill-bg: #e6f6f3;
+  --tg-i-pill-text: #0f766e;
+
+  --tg-neg-bg: #fff1f2;
+  --tg-neg-border: #fda4af;
+  --tg-neg-text: #be123c;
+  --tg-neg-pill-bg: #ffe4e6;
+}
+
+.theme-dark .thoughtgraph-view {
+  --tg-q-bg: #242017;
+  --tg-q-border: #b47b20;
+  --tg-q-pill-bg: rgba(245, 158, 11, 0.18);
+  --tg-q-pill-text: #fbbf24;
+  --tg-q-root-bg: #2f2615;
+  --tg-q-root-border: #e09a26;
+  --tg-q-root-accent: #f59e0b;
+  --tg-q-root-pill-bg: #f59e0b;
+  --tg-q-root-pill-text: #141619;
+
+  --tg-i-pill-bg: rgba(45, 212, 191, 0.14);
+  --tg-i-pill-text: #2dd4bf;
+
+  --tg-neg-bg: #2b181d;
+  --tg-neg-border: #88293b;
+  --tg-neg-text: #fda4af;
+  --tg-neg-pill-bg: rgba(244, 63, 94, 0.2);
+}
+
+.thoughtgraph-view .tg-shell-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 8px;
+  color: var(--text-muted);
+}
