@@ -5,42 +5,107 @@
   width: 100%;
   overflow: hidden;
   padding: 0 !important;
-  background-color: var(--background-primary);
-  color: var(--text-normal);
+  user-select: none;
+  background-color: var(--background-secondary, #f6f7f9);
+  color: var(--text-normal, #181a1f);
+  font-family: var(--font-interface, var(--font-text, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif));
 
-  /* Semantic ThoughtGraph accents harmonized with Obsidian's Light/Dark themes */
+  /* Semantic ThoughtGraph variables harmonized with Obsidian Light/Dark themes */
+  --tg-canvas-bg: var(--background-secondary, #f6f7f9);
+  --tg-dot: rgba(15, 23, 42, 0.14);
+  --tg-surface: rgba(255, 255, 255, 0.92);
+  --tg-surface-solid: var(--background-primary, #ffffff);
+  --tg-surface-hover: var(--background-modifier-hover, #f0f2f6);
+  --tg-border: var(--background-modifier-border, rgba(15, 23, 42, 0.12));
+  --tg-border-strong: var(--background-modifier-border-hover, rgba(15, 23, 42, 0.22));
+  --tg-text-primary: var(--text-normal, #181a1f);
+  --tg-text-secondary: var(--text-muted, #525866);
+  --tg-text-muted: var(--text-faint, #868e9e);
+  --tg-focus-ring: var(--interactive-accent, #6366f1);
+  --tg-focus-glow: rgba(99, 102, 241, 0.22);
+
+  /* Question & Root Question emphasis hierarchy */
   --tg-q-bg: #fffdf5;
   --tg-q-border: #d9a03b;
   --tg-q-pill-bg: #fef3c7;
   --tg-q-pill-text: #92400e;
+  --tg-q-sub-shadow: 0 2px 6px rgba(180, 118, 12, 0.08);
   --tg-q-root-bg: #fff7dc;
   --tg-q-root-border: #c27803;
   --tg-q-root-accent: #d97706;
   --tg-q-root-pill-bg: #d97706;
   --tg-q-root-pill-text: #ffffff;
+  --tg-q-root-shadow: 0 4px 14px rgba(180, 100, 8, 0.14), 0 1px 3px rgba(15, 23, 42, 0.06);
 
-  --tg-i-bg: var(--background-primary);
-  --tg-i-border: var(--background-modifier-border);
+  /* Idea surface */
+  --tg-i-bg: var(--background-primary, #ffffff);
+  --tg-i-border: var(--background-modifier-border, #d8dee9);
   --tg-i-pill-bg: #e6f6f3;
   --tg-i-pill-text: #0f766e;
 
+  /* Negation semantic palette */
   --tg-neg-bg: #fff1f2;
   --tg-neg-border: #fda4af;
   --tg-neg-text: #be123c;
   --tg-neg-pill-bg: #ffe4e6;
+
+  /* Edges */
+  --tg-edge-branch: #8b95a7;
+  --tg-edge-relate: var(--interactive-accent, #6366f1);
+  --tg-edge-negate: #e11d48;
+  --tg-edge-muted: #c6cdd8;
+
+  /* Vim mode badges & hints */
+  --tg-mode-normal-bg: #1e293b;
+  --tg-mode-normal-fg: #f8fafc;
+  --tg-mode-insert-bg: #0f766e;
+  --tg-mode-insert-fg: #ffffff;
+  --tg-mode-connect-bg: #d97706;
+  --tg-mode-connect-fg: #ffffff;
+  --tg-mode-search-bg: #4f46e5;
+  --tg-mode-search-fg: #ffffff;
+  --tg-mode-jump-bg: #b45309;
+  --tg-mode-jump-fg: #ffffff;
+
+  --tg-hint-bg: #f59e0b;
+  --tg-hint-text: #111827;
+  --tg-hint-border: #b45309;
+  --tg-mark-bg: #fde68a;
+  --tg-mark-text: #111827;
+
+  --tg-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --tg-shadow-md: 0 6px 18px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --tg-shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.14), 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
 .theme-dark .thoughtgraph-view {
+  color: var(--text-normal, #e7eaf0);
+  --tg-canvas-bg: var(--background-secondary, #141619);
+  --tg-dot: rgba(255, 255, 255, 0.1);
+  --tg-surface: rgba(29, 32, 38, 0.9);
+  --tg-surface-solid: var(--background-primary, #1d2026);
+  --tg-surface-hover: var(--background-modifier-hover, #272b34);
+  --tg-border: var(--background-modifier-border, rgba(255, 255, 255, 0.1));
+  --tg-border-strong: var(--background-modifier-border-hover, rgba(255, 255, 255, 0.2));
+  --tg-text-primary: var(--text-normal, #e7eaf0);
+  --tg-text-secondary: var(--text-muted, #9aa4b5);
+  --tg-text-muted: var(--text-faint, #6d7689);
+  --tg-focus-glow: rgba(129, 140, 248, 0.28);
+
   --tg-q-bg: #242017;
   --tg-q-border: #b47b20;
   --tg-q-pill-bg: rgba(245, 158, 11, 0.18);
   --tg-q-pill-text: #fbbf24;
+  --tg-q-sub-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   --tg-q-root-bg: #2f2615;
   --tg-q-root-border: #e09a26;
   --tg-q-root-accent: #f59e0b;
   --tg-q-root-pill-bg: #f59e0b;
   --tg-q-root-pill-text: #141619;
+  --tg-q-root-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(245, 158, 11, 0.12);
 
+  --tg-i-bg: var(--background-primary, #1d2026);
+  --tg-i-border: var(--background-modifier-border, #313744);
   --tg-i-pill-bg: rgba(45, 212, 191, 0.14);
   --tg-i-pill-text: #2dd4bf;
 
@@ -48,14 +113,975 @@
   --tg-neg-border: #88293b;
   --tg-neg-text: #fda4af;
   --tg-neg-pill-bg: rgba(244, 63, 94, 0.2);
+
+  --tg-edge-branch: #647087;
+  --tg-edge-relate: var(--interactive-accent, #818cf8);
+  --tg-edge-negate: #fb7185;
+  --tg-edge-muted: #39404e;
+
+  --tg-mode-normal-bg: #e2e8f0;
+  --tg-mode-normal-fg: #0f172a;
+  --tg-hint-bg: #fbbf24;
+  --tg-hint-text: #111827;
+  --tg-hint-border: #f59e0b;
+  --tg-mark-bg: rgba(251, 191, 36, 0.32);
+  --tg-mark-text: #fef3c7;
+
+  --tg-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.32);
+  --tg-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.44);
+  --tg-shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.56);
 }
 
-.thoughtgraph-view .tg-shell-placeholder {
+/* ============================================================
+   VIEWPORT, WORLD & SVG EDGES (PANE-SCOPED ABSOLUTE POSITIONING)
+   ============================================================ */
+.thoughtgraph-view .tg-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  outline: none;
+  background-color: var(--tg-canvas-bg);
+  background-image: radial-gradient(circle, var(--tg-dot) 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+}
+
+.thoughtgraph-view .tg-viewport.panning {
+  cursor: grabbing;
+}
+
+.thoughtgraph-view .tg-viewport.connect-mode {
+  cursor: crosshair;
+}
+
+.thoughtgraph-view .tg-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.thoughtgraph-view .tg-edges-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.thoughtgraph-view .edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 18;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.thoughtgraph-view .edge-path {
+  fill: none;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition: opacity 0.18s;
+}
+
+.thoughtgraph-view .edge-branch {
+  stroke: var(--tg-edge-branch);
+  stroke-width: 2;
+}
+
+.thoughtgraph-view .edge-relate {
+  stroke: var(--tg-edge-relate);
+  stroke-width: 1.9;
+  stroke-dasharray: 6 5;
+}
+
+.thoughtgraph-view .edge-negate {
+  stroke: var(--tg-edge-negate);
+  stroke-width: 2.1;
+  stroke-dasharray: 7 4;
+}
+
+.thoughtgraph-view .edge-muted {
+  opacity: 0.42;
+}
+
+.thoughtgraph-view .edge-selected {
+  stroke-width: 3.2 !important;
+  filter: drop-shadow(0 0 4px var(--tg-focus-glow));
+}
+
+.thoughtgraph-view .edge-delete-candidate {
+  stroke: var(--tg-edge-negate) !important;
+  stroke-width: 3 !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 4px rgba(225, 29, 72, 0.35));
+}
+
+.thoughtgraph-view .edge-label-pill {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.thoughtgraph-view .edge-preview {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-dasharray: 6 5;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.thoughtgraph-view .tg-nodes-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.thoughtgraph-view .tg-link-hints-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 45;
+  pointer-events: none;
+}
+
+/* ============================================================
+   CARDS (ROOT QUESTION > SUB-QUESTION > IDEA)
+   ============================================================ */
+.thoughtgraph-view .node-card {
+  position: absolute;
+  width: 248px;
+  min-height: 78px;
+  transform: translate(-50%, -50%);
+  border-radius: 13px;
+  padding: 11px 13px 12px;
+  border: 1.5px solid var(--tg-i-border);
+  background: var(--tg-i-bg);
+  box-shadow: var(--tg-shadow-sm);
+  cursor: grab;
+  transition: box-shadow 0.16s, border-color 0.16s, opacity 0.18s, background 0.18s;
   display: flex;
   flex-direction: column;
+  gap: 7px;
+  box-sizing: border-box;
+}
+
+.thoughtgraph-view .node-card:hover {
+  box-shadow: var(--tg-shadow-md);
+  z-index: 15;
+}
+
+.thoughtgraph-view .node-card.dragging {
+  cursor: grabbing;
+  box-shadow: var(--tg-shadow-lg);
+  z-index: 35 !important;
+}
+
+/* Keep :where() specificity low on border/shadow so .selected/.is-negated/.delete-link-target win cleanly */
+.thoughtgraph-view .node-card:where(.type-question) {
+  background: var(--tg-q-bg);
+  border-color: var(--tg-q-border);
+  border-left: 3px solid var(--tg-q-border);
+  box-shadow: var(--tg-q-sub-shadow);
+}
+
+.thoughtgraph-view .node-card:where(.type-question) .node-text {
+  font-weight: 500;
+}
+
+.thoughtgraph-view .node-card:where(.type-question.is-root-question) {
+  background: var(--tg-q-root-bg);
+  border: 2px solid var(--tg-q-root-border);
+  border-left: 5px solid var(--tg-q-root-accent);
+  box-shadow: var(--tg-q-root-shadow);
+}
+
+.thoughtgraph-view .node-card:where(.type-question.is-root-question) .node-text {
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.005em;
+}
+
+/* Full specificity on root pill so it overrides .type-question .type-pill */
+.thoughtgraph-view .node-card.type-question.is-root-question .type-pill {
+  background: var(--tg-q-root-pill-bg);
+  color: var(--tg-q-root-pill-text);
+  font-weight: 700;
+}
+
+.thoughtgraph-view .node-card.selected {
+  border-color: var(--tg-focus-ring);
+  box-shadow: 0 0 0 3px var(--tg-focus-glow), var(--tg-shadow-md);
+  z-index: 25;
+}
+
+.thoughtgraph-view .node-card.editing {
+  cursor: text;
+  z-index: 38;
+}
+
+.thoughtgraph-view .node-card.connect-source {
+  border-color: var(--tg-mode-connect-bg);
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.28), var(--tg-shadow-md);
+}
+
+.thoughtgraph-view .node-card.connect-target {
+  border-color: var(--tg-edge-relate);
+  box-shadow: 0 0 0 3px var(--tg-focus-glow), var(--tg-shadow-md);
+}
+
+.thoughtgraph-view .node-card.connect-target-negate,
+.thoughtgraph-view .node-card.delete-link-target {
+  border-color: var(--tg-edge-negate);
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.28), var(--tg-shadow-md);
+  z-index: 28;
+}
+
+.thoughtgraph-view .node-card.search-match {
+  box-shadow: 0 0 0 2.5px var(--tg-hint-bg), var(--tg-shadow-md);
+}
+
+.thoughtgraph-view .node-card.search-active {
+  border-color: var(--tg-hint-border);
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35), var(--tg-shadow-lg);
+  z-index: 30;
+}
+
+.thoughtgraph-view .node-card.is-negated {
+  opacity: 0.62;
+  border-style: dashed;
+  border-color: var(--tg-neg-border);
+}
+
+.thoughtgraph-view .node-card.is-negated:hover,
+.thoughtgraph-view .node-card.is-negated.selected {
+  opacity: 0.92;
+}
+
+.thoughtgraph-view .node-card.is-negated .node-text {
+  text-decoration: line-through;
+  text-decoration-color: var(--tg-neg-text);
+  color: var(--tg-text-secondary);
+}
+
+.thoughtgraph-view .node-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.thoughtgraph-view .node-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.thoughtgraph-view .type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  height: auto;
+  border: none;
+  box-shadow: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter 0.14s, box-shadow 0.14s;
+}
+
+.thoughtgraph-view .type-pill:hover {
+  filter: brightness(0.94);
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+
+.thoughtgraph-view .type-question .type-pill {
+  background: var(--tg-q-pill-bg);
+  color: var(--tg-q-pill-text);
+}
+
+.thoughtgraph-view .type-idea .type-pill {
+  background: var(--tg-i-pill-bg);
+  color: var(--tg-i-pill-text);
+}
+
+.thoughtgraph-view .neg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--tg-neg-pill-bg);
+  color: var(--tg-neg-text);
+}
+
+.thoughtgraph-view .node-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.thoughtgraph-view .out-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--tg-text-secondary);
+  background: var(--tg-surface-hover);
+  border: 1px solid var(--tg-border);
+  line-height: 1.35;
+}
+
+.thoughtgraph-view .out-count-badge.is-zero {
+  color: var(--tg-text-muted);
+  background: transparent;
+  border-color: transparent;
+  opacity: 0.72;
+}
+
+.thoughtgraph-view .node-id-tag {
+  font-family: var(--font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 10.5px;
+  color: var(--tg-text-muted);
+  opacity: 0.75;
+}
+
+.thoughtgraph-view .node-hide-btn {
+  padding: 2px 7px;
+  height: auto;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--tg-neg-pill-bg);
+  color: var(--tg-neg-text);
+  border: 1px solid var(--tg-neg-border);
+  cursor: pointer;
+}
+
+.thoughtgraph-view .node-text {
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--tg-text-primary);
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 20px;
+}
+
+/* Clean compact Markdown rendering inside resting cards */
+.thoughtgraph-view .node-text p {
+  margin: 0 0 4px 0;
+}
+
+.thoughtgraph-view .node-text p:last-child {
+  margin-bottom: 0;
+}
+
+.thoughtgraph-view .node-text ul,
+.thoughtgraph-view .node-text ol {
+  margin: 2px 0;
+  padding-left: 18px;
+}
+
+.thoughtgraph-view .node-text a.internal-link {
+  color: var(--link-color, var(--tg-focus-ring));
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  cursor: pointer;
+}
+
+.thoughtgraph-view .node-text.placeholder {
+  color: var(--tg-text-muted);
+  font-style: italic;
+}
+
+.thoughtgraph-view .node-text mark {
+  background: var(--tg-mark-bg);
+  color: var(--tg-mark-text);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* Inline Card Editors (Obsidian EmbeddableMarkdownEditor & fallback textarea) */
+.thoughtgraph-view .node-editor-wrap {
+  width: 100%;
+  user-select: text;
+}
+
+.thoughtgraph-view .node-editor-cm {
+  width: 100%;
+  min-height: 54px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tg-focus-ring);
+  background: var(--tg-surface-solid);
+  box-sizing: border-box;
+  user-select: text;
+}
+
+.thoughtgraph-view .node-editor-cm .cm-editor {
+  background: transparent;
+  font-size: 13.5px;
+  line-height: 1.45;
+  outline: none;
+}
+
+.thoughtgraph-view .node-editor-cm .cm-scroller {
+  overflow: visible;
+  font-family: inherit;
+}
+
+.thoughtgraph-view .node-editor-cm .cm-content {
+  padding: 0;
+  min-height: 44px;
+}
+
+.thoughtgraph-view .node-editor {
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--tg-focus-ring);
+  background: var(--tg-surface-solid);
+  color: var(--tg-text-primary);
+  font-size: 13.5px;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
+  user-select: text;
+  overflow: hidden;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.thoughtgraph-view .editor-hint {
+  font-size: 10.5px;
+  color: var(--tg-text-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Card Quick Action Bar */
+.thoughtgraph-view .node-actions {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 7px);
+  transform: translateX(-50%) translateY(-2px);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 5px;
+  border-radius: 10px;
+  background: var(--tg-surface-solid);
+  border: 1px solid var(--tg-border);
+  box-shadow: var(--tg-shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s, transform 0.14s;
+  white-space: nowrap;
+  z-index: 40;
+}
+
+.thoughtgraph-view .node-card:hover .node-actions,
+.thoughtgraph-view .node-card.selected .node-actions {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.thoughtgraph-view .node-card.editing .node-actions,
+.thoughtgraph-view .node-card.dragging .node-actions {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.thoughtgraph-view .na-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--tg-text-secondary);
+  cursor: pointer;
+}
+
+.thoughtgraph-view .na-btn:hover {
+  background: var(--tg-surface-hover);
+  color: var(--tg-text-primary);
+}
+
+.thoughtgraph-view .na-btn.neg:hover,
+.thoughtgraph-view .na-btn.del:hover {
+  background: var(--tg-neg-pill-bg);
+  color: var(--tg-neg-text);
+}
+
+/* ============================================================
+   COLLAPSED NEGATION BADGE & HINT PILLS
+   ============================================================ */
+.thoughtgraph-view .neg-badge {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--tg-neg-bg);
+  border: 1.5px dashed var(--tg-neg-border);
+  color: var(--tg-neg-text);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--tg-shadow-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  z-index: 12;
+}
+
+.thoughtgraph-view .neg-badge:hover {
+  box-shadow: var(--tg-shadow-md);
+  border-style: solid;
+  z-index: 22;
+}
+
+.thoughtgraph-view .neg-badge.selected {
+  border-style: solid;
+  border-color: var(--tg-focus-ring);
+  box-shadow: 0 0 0 3px var(--tg-focus-glow), var(--tg-shadow-md);
+  z-index: 26;
+}
+
+.thoughtgraph-view .neg-badge.delete-link-target {
+  border-style: solid;
+  border-color: var(--tg-edge-negate);
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.28), var(--tg-shadow-md);
+  z-index: 28;
+}
+
+.thoughtgraph-view .neg-badge-preview {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  font-size: 11.5px;
+  color: var(--tg-text-secondary);
+  border-left: 1px solid var(--tg-neg-border);
+  padding-left: 7px;
+}
+
+.thoughtgraph-view .jump-hint {
+  position: absolute;
+  top: -11px;
+  left: -10px;
+  z-index: 50;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  font-family: var(--font-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--tg-hint-bg);
+  color: var(--tg-hint-text);
+  border: 1.5px solid var(--tg-hint-border);
+  box-shadow: var(--tg-shadow-sm);
+  pointer-events: none;
+}
+
+.thoughtgraph-view .jump-hint.delete-hint {
+  background: var(--tg-edge-negate);
+  color: #ffffff;
+  border-color: var(--tg-neg-border);
+}
+
+.thoughtgraph-view .jump-hint.edge-jump-hint {
+  top: auto;
+  left: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.thoughtgraph-view .jump-hint .typed {
+  opacity: 0.42;
+}
+
+/* ============================================================
+   ON-DEMAND OVERLAYS: EDGE INSPECTOR, SEARCH BAR, STATUS BAR, DRAWER
+   ============================================================ */
+.thoughtgraph-view .edge-inspector {
+  position: absolute;
+  bottom: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 65;
+  display: none;
+  align-items: center;
   gap: 8px;
-  color: var(--text-muted);
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: var(--tg-surface-solid);
+  border: 1px solid var(--tg-border);
+  box-shadow: var(--tg-shadow-lg);
+}
+
+.thoughtgraph-view .edge-inspector.open {
+  display: flex;
+}
+
+.thoughtgraph-view .edge-inspector select,
+.thoughtgraph-view .edge-inspector input {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--tg-border-strong);
+  background: var(--tg-canvas-bg);
+  color: var(--tg-text-primary);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.thoughtgraph-view .edge-inspector input {
+  width: 155px;
+  user-select: text;
+}
+
+.thoughtgraph-view .edge-inspector button {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.thoughtgraph-view .search-bar {
+  position: absolute;
+  bottom: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 75;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  width: min(460px, calc(100% - 28px));
+  border-radius: 12px;
+  background: var(--tg-surface-solid);
+  border: 1.5px solid var(--tg-focus-ring);
+  box-shadow: var(--tg-shadow-lg);
+}
+
+.thoughtgraph-view .search-bar.open {
+  display: flex;
+}
+
+.thoughtgraph-view .search-slash {
+  font-family: var(--font-monospace, monospace);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--tg-focus-ring);
+}
+
+.thoughtgraph-view .search-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--tg-text-primary);
+  outline: none;
+  font-size: 13.5px;
+  min-width: 80px;
+  user-select: text;
+}
+
+.thoughtgraph-view .search-count {
+  font-family: var(--font-monospace, monospace);
+  font-size: 11.5px;
+  color: var(--tg-text-muted);
+  white-space: nowrap;
+}
+
+.thoughtgraph-view .search-toggle-hidden {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--tg-text-secondary);
+  padding: 3px 7px;
+  height: auto;
+  border: none;
+  box-shadow: none;
+  border-radius: 6px;
+  background: var(--tg-surface-hover);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.thoughtgraph-view .search-toggle-hidden.on {
+  background: var(--tg-neg-pill-bg);
+  color: var(--tg-neg-text);
+}
+
+.thoughtgraph-view .status-bar {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 5px;
+  border-radius: 10px;
+  background: var(--tg-surface);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--tg-border);
+  box-shadow: var(--tg-shadow-sm);
+  max-width: calc(100% - 170px);
+}
+
+.thoughtgraph-view .mode-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: var(--font-monospace, monospace);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  background: var(--tg-mode-normal-bg);
+  color: var(--tg-mode-normal-fg);
+}
+
+.thoughtgraph-view .mode-pill.INSERT { background: var(--tg-mode-insert-bg); color: var(--tg-mode-insert-fg); }
+.thoughtgraph-view .mode-pill.CONNECT { background: var(--tg-mode-connect-bg); color: var(--tg-mode-connect-fg); }
+.thoughtgraph-view .mode-pill.SEARCH { background: var(--tg-mode-search-bg); color: var(--tg-mode-search-fg); }
+.thoughtgraph-view .mode-pill.JUMP,
+.thoughtgraph-view .mode-pill.LINK_HINT { background: var(--tg-mode-jump-bg); color: var(--tg-mode-jump-fg); }
+.thoughtgraph-view .mode-pill.DELETE_LINK,
+.thoughtgraph-view .mode-pill.DELETE_RANGE,
+.thoughtgraph-view .mode-pill.LINK_HINT_DELETE { background: var(--tg-edge-negate); color: #ffffff; }
+
+.thoughtgraph-view .status-view-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tg-text-secondary);
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--tg-surface-hover);
+  white-space: nowrap;
+}
+
+.thoughtgraph-view .status-msg {
+  font-size: 12px;
+  color: var(--tg-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thoughtgraph-view .pending-key {
+  font-family: var(--font-monospace, monospace);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--tg-q-pill-text);
+  background: var(--tg-q-pill-bg);
+  padding: 1px 6px;
+  border-radius: 4px;
+  display: none;
+}
+
+.thoughtgraph-view .pending-key.visible {
+  display: inline-block;
+}
+
+.thoughtgraph-view .zoom-controls {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--tg-surface);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--tg-border);
+  box-shadow: var(--tg-shadow-sm);
+}
+
+.thoughtgraph-view .zoom-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  border-radius: 6px;
+  color: var(--tg-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.thoughtgraph-view .zoom-btn:hover {
+  background: var(--tg-surface-hover);
+  color: var(--tg-text-primary);
+}
+
+.thoughtgraph-view .zoom-readout {
+  font-family: var(--font-monospace, monospace);
+  font-size: 11px;
+  color: var(--tg-text-secondary);
+  min-width: 40px;
+  text-align: center;
+}
+
+/* Slim Collapsible Quick Reference Side Drawer (pane-scoped) */
+.thoughtgraph-view .shortcuts-drawer {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 54px;
+  width: 316px;
+  max-width: calc(100% - 24px);
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  background: var(--tg-surface-solid);
+  border: 1px solid var(--tg-border);
+  border-radius: 12px;
+  box-shadow: var(--tg-shadow-lg);
+  transform: translateX(calc(100% + 20px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s;
+}
+
+.thoughtgraph-view .shortcuts-drawer.open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.thoughtgraph-view .drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px 10px;
+  border-bottom: 1px solid var(--tg-border);
+}
+
+.thoughtgraph-view .drawer-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.thoughtgraph-view .drawer-close {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tg-text-muted);
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+  height: auto;
+}
+
+.thoughtgraph-view .drawer-close:hover {
+  background: var(--tg-surface-hover);
+  color: var(--tg-text-primary);
+}
+
+.thoughtgraph-view .drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 11px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.thoughtgraph-view .shortcut-section-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tg-text-muted);
+  margin: 0 0 6px 0;
+}
+
+.thoughtgraph-view .shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.thoughtgraph-view .shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--tg-text-secondary);
+}
+
+.thoughtgraph-view .shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.thoughtgraph-view kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-family: var(--font-monospace, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  background: var(--tg-surface-hover);
+  border: 1px solid var(--tg-border-strong);
+  color: var(--tg-text-primary);
 }
