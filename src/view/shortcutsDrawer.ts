@@ -75,7 +75,6 @@ export function createShortcutsDrawer(
 ): ShortcutsDrawerHandle {
   const aside = document.createElement('aside');
   aside.className = 'shortcuts-drawer';
-  aside.setAttribute('aria-label', 'Keyboard shortcuts reference');
 
   const header = document.createElement('div');
   header.className = 'drawer-header';

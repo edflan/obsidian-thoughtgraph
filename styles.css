@@ -161,7 +161,6 @@
   width: 0;
   height: 0;
   transform-origin: 0 0;
-  will-change: transform;
 }
 
 .thoughtgraph-view .tg-edges-svg {
@@ -481,11 +480,15 @@
 
 .thoughtgraph-view .node-text {
   font-size: 13.5px;
-  line-height: 1.48;
+  line-height: 1.44;
   color: var(--tg-text-primary);
-  white-space: pre-wrap;
+  white-space: normal;
   word-break: break-word;
   min-height: 20px;
+}
+
+.thoughtgraph-view .node-text.is-plain-text {
+  white-space: pre-wrap;
 }
 
 /* Clean compact Markdown rendering inside resting cards */
@@ -494,6 +497,33 @@
 }
 
 .thoughtgraph-view .node-text p:last-child {
+  margin-bottom: 0;
+}
+
+.thoughtgraph-view .node-text h1,
+.thoughtgraph-view .node-text h2,
+.thoughtgraph-view .node-text h3,
+.thoughtgraph-view .node-text h4,
+.thoughtgraph-view .node-text h5,
+.thoughtgraph-view .node-text h6 {
+  margin: 0 0 4px 0;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.thoughtgraph-view .node-text h1 { font-size: 15.5px; }
+.thoughtgraph-view .node-text h2 { font-size: 14.5px; }
+.thoughtgraph-view .node-text h3 { font-size: 14px; }
+.thoughtgraph-view .node-text h4,
+.thoughtgraph-view .node-text h5,
+.thoughtgraph-view .node-text h6 { font-size: 13.5px; }
+
+.thoughtgraph-view .node-text h1:last-child,
+.thoughtgraph-view .node-text h2:last-child,
+.thoughtgraph-view .node-text h3:last-child,
+.thoughtgraph-view .node-text h4:last-child,
+.thoughtgraph-view .node-text h5:last-child,
+.thoughtgraph-view .node-text h6:last-child {
   margin-bottom: 0;
 }
 
@@ -508,6 +538,8 @@
   text-decoration: underline;
   text-decoration-style: dotted;
   cursor: pointer;
+  -webkit-user-drag: none;
+  user-drag: none;
 }
 
 .thoughtgraph-view .node-text.placeholder {
@@ -582,7 +614,7 @@
   gap: 8px;
 }
 
-/* Card Quick Action Bar */
+/* Card Quick Action Bar (mouse hover only, with invisible hover bridge to avoid 7px gap drop) */
 .thoughtgraph-view .node-actions {
   position: absolute;
   left: 50%;
@@ -603,8 +635,16 @@
   z-index: 40;
 }
 
-.thoughtgraph-view .node-card:hover .node-actions,
-.thoughtgraph-view .node-card.selected .node-actions {
+.thoughtgraph-view .node-actions::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: -10px;
+  height: 12px;
+}
+
+.thoughtgraph-view .node-card:hover .node-actions {
   opacity: 1;
   pointer-events: auto;
   transform: translateX(-50%) translateY(0);

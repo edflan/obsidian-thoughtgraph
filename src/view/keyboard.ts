@@ -156,6 +156,8 @@ export interface KeyboardHost {
   toggleShortcutsDrawer(): void;
   closeShortcutsDrawer(): void;
   clearSelectedEdge(): void;
+  hasSearchQuery(): boolean;
+  clearSearchHighlights(): void;
 }
 
 export interface HintMatchResult<T extends { hint: string }> {
@@ -323,6 +325,10 @@ export function handleCanvasKeydown(evt: KeyEventLike, host: KeyboardHost): bool
     }
     if (host.getSelectedEdgeId()) {
       host.clearSelectedEdge();
+      return true;
+    }
+    if (host.hasSearchQuery()) {
+      host.clearSearchHighlights();
       return true;
     }
     return false;

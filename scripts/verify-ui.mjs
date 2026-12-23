@@ -150,21 +150,32 @@ import { serializeFullCanvasMarkdown } from ${JSON.stringify(path.join(repoRoot,
         if (el) el.textContent = `${info.viewMode} · neg:${info.negatedCount}`;
       },
       renderMarkdown: (text, targetEl) => {
-        // Minimal safe DOM stub rendering [[wikilinks]] into <a class="internal-link">
+        // Simulates Obsidian MarkdownRenderer output: <p> with <br>\n between lines and draggable <a class="internal-link">
         targetEl.replaceChildren();
-        const parts = text.split(/(\[\[[^\]]+\]\])/g);
-        for (const p of parts) {
-          const m = /^\[\[([^\]]+)\]\]$/.exec(p);
-          if (m) {
-            const a = document.createElement('a');
-            a.className = 'internal-link';
-            a.setAttribute('data-href', m[1]);
-            a.textContent = m[1];
-            targetEl.appendChild(a);
-          } else if (p) {
-            targetEl.appendChild(document.createTextNode(p));
+        const p = document.createElement('p');
+        const lines = text.split('\n');
+        lines.forEach((line, lineIdx) => {
+          if (lineIdx > 0) {
+            p.appendChild(document.createElement('br'));
+            p.appendChild(document.createTextNode('\n'));
           }
-        }
+          const parts = line.split(/(\[\[[^\]]+\]\])/g);
+          for (const part of parts) {
+            const m = /^\[\[([^\]]+)\]\]$/.exec(part);
+            if (m) {
+              const a = document.createElement('a');
+              a.className = 'internal-link';
+              a.setAttribute('href', m[1]);
+              a.setAttribute('data-href', m[1]);
+              a.draggable = true;
+              a.textContent = m[1];
+              p.appendChild(a);
+            } else if (part) {
+              p.appendChild(document.createTextNode(part));
+            }
+          }
+        });
+        targetEl.appendChild(p);
       },
       onWikilinkModClick: (linkText) => {
         window.__events.wikilinkClicks.push(linkText);
@@ -210,6 +221,60 @@ import { serializeFullCanvasMarkdown } from ${JSON.stringify(path.join(repoRoot,
     fs.mkdirSync(screenshotDir, { recursive: true });
     await page.screenshot({ path: path.join(screenshotDir, 'phase2-light-lr.png') });
   }
+
+  // 1b. Verify real-vault UX fixes:
+  // - No aria-label on viewport (prevents Obsidian hover tooltip bubble)
+  assert.equal(await page.locator('.tg-viewport').getAttribute('aria-label'), null);
+  // - Selected card without mouse hover hides .node-actions toolbar
+  await page.mouse.move(10, 10);
+  const selectedActionsStyle = await page
+    .locator('.node-card.selected .node-actions')
+    .evaluate((el) => ({
+      opacity: getComputedStyle(el).opacity,
+      pointerEvents: getComputedStyle(el).pointerEvents,
+    }));
+  assert.equal(selectedActionsStyle.opacity, '0', 'selected card must not show mouse toolbar during keyboard nav');
+  assert.equal(selectedActionsStyle.pointerEvents, 'none');
+
+  // - Double-click opens card for editing
+  await page.locator('.node-card[data-node-id="i1"]').dblclick();
+  assert.equal(await page.locator('.node-card[data-node-id="i1"] .node-editor').count(), 1, 'double-click must open card editor');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.node-card[data-node-id="i1"] .node-editor').count(), 0);
+
+  // - Clicking mouse toolbar Relate button then pressing Escape cancels CONNECT mode cleanly
+  await page.locator('.node-card[data-node-id="i1"]').hover();
+  await page.locator('.node-card[data-node-id="i1"] .na-btn', { hasText: 'Relate' }).click();
+  assert.equal(await page.locator('.mode-pill').textContent(), 'CONNECT');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.mode-pill').textContent(), 'NORMAL', 'Escape must cancel mouse-initiated Relate mode');
+
+  // - Dragging starting on a draggable <a class="internal-link"> drags the card and releases cleanly on mouseup
+  const linkBox = await page.locator('.node-card[data-node-id="i1"] a.internal-link').boundingBox();
+  await page.mouse.move(linkBox.x + linkBox.width / 2, linkBox.y + linkBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(linkBox.x + linkBox.width / 2 + 40, linkBox.y + linkBox.height / 2 + 30, { steps: 4 });
+  await page.mouse.up();
+  const afterDropPos = await page.evaluate(() => {
+    const n = window.__ctrl.getGraph().nodes.find((x) => x.id === 'i1');
+    return { x: n.x, y: n.y };
+  });
+  await page.mouse.move(linkBox.x + 180, linkBox.y + 180, { steps: 3 });
+  const afterMovePos = await page.evaluate(() => {
+    const n = window.__ctrl.getGraph().nodes.find((x) => x.id === 'i1');
+    return { x: n.x, y: n.y };
+  });
+  assert.deepEqual(afterMovePos, afterDropPos, 'card must NOT keep following cursor after dragging on a link');
+  // Undo the drag so tree-lr view is restored for remaining assertions
+  await page.keyboard.press('u');
+
+  // - Multiline Markdown card uses white-space: normal (no double-height <br>+\n gap)
+  const ws = await page.locator('.node-card[data-node-id="i1"] .node-text').evaluate((el) => getComputedStyle(el).whiteSpace);
+  assert.equal(ws, 'normal', 'rendered Markdown card text must use white-space: normal');
+
+  // - tg-world does NOT set permanent will-change: transform (prevents zoom blur)
+  const willChange = await page.locator('.tg-world').evaluate((el) => getComputedStyle(el).willChange);
+  assert.equal(willChange, 'auto', 'tg-world must not use permanent will-change: transform');
 
   // 2. Test Obsidian hotkey pass-through (Mod+P passes to window, t is unbound)
   await page.keyboard.press('Control+p');

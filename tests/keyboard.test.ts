@@ -120,6 +120,8 @@ function createMockHost(overrides: {
       calls.push('closeShortcuts');
     },
     clearSelectedEdge: () => calls.push('clearEdge'),
+    hasSearchQuery: () => false,
+    clearSearchHighlights: () => calls.push('clearSearch'),
   };
 
   return { host, calls, setMode: (m: CanvasMode) => { mode = m; } };

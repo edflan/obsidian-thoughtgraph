@@ -42,6 +42,7 @@ export interface InteractionHost {
   getConnectState(): ConnectState | null;
 
   finishEditingNode(): void;
+  openCardForEdit(nodeId: string): void;
   focusViewport(): void;
   selectNode(nodeId: string): void;
   clearSelectedEdge(): void;
@@ -68,6 +69,7 @@ export interface InteractionHost {
 export class CanvasInteractions {
   private readonly host: InteractionHost;
   private dragging: ActiveDragState | null = null;
+  private lastCardDown: { nodeId: string; time: number; x: number; y: number } | null = null;
   private readonly unbinders: Array<() => void> = [];
 
   constructor(host: InteractionHost) {
@@ -161,6 +163,7 @@ export class CanvasInteractions {
 
       if (!this.dragging.moved && Math.hypot(dx, dy) > 4) {
         this.dragging.moved = true;
+        this.lastCardDown = null;
         if (
           (this.dragging.kind === 'node' || this.dragging.kind === 'badge') &&
           isStructuredView(this.host.getViewMode())
@@ -246,18 +249,31 @@ export class CanvasInteractions {
       this.host.setCamera(next);
     };
 
+    const onViewportDragStart = (e: DragEvent): void => {
+      // Prevent native HTML5 link dragging inside cards from swallowing pointerup
+      if (this.host.getMode() !== 'INSERT') {
+        e.preventDefault();
+      }
+    };
+
     viewport.addEventListener('pointerdown', onViewportPointerDown);
     viewport.addEventListener('dblclick', onViewportDblClick);
     viewport.addEventListener('wheel', onViewportWheel, { passive: false });
+    viewport.addEventListener('dragstart', onViewportDragStart);
     window.addEventListener('pointermove', onWindowPointerMove);
     window.addEventListener('pointerup', onWindowPointerUp);
+    window.addEventListener('pointercancel', onWindowPointerUp);
+    window.addEventListener('blur', onWindowPointerUp);
 
     this.unbinders.push(
       () => viewport.removeEventListener('pointerdown', onViewportPointerDown),
       () => viewport.removeEventListener('dblclick', onViewportDblClick),
       () => viewport.removeEventListener('wheel', onViewportWheel),
+      () => viewport.removeEventListener('dragstart', onViewportDragStart),
       () => window.removeEventListener('pointermove', onWindowPointerMove),
-      () => window.removeEventListener('pointerup', onWindowPointerUp)
+      () => window.removeEventListener('pointerup', onWindowPointerUp),
+      () => window.removeEventListener('pointercancel', onWindowPointerUp),
+      () => window.removeEventListener('blur', onWindowPointerUp)
     );
   }
 
@@ -299,6 +315,22 @@ export class CanvasInteractions {
     if (this.host.getEditingNodeId()) {
       this.host.finishEditingNode();
     }
+
+    // Reliable double-click detection even if click #1 triggers a DOM re-render
+    const now = performance.now();
+    if (
+      mode === 'NORMAL' &&
+      this.lastCardDown &&
+      this.lastCardDown.nodeId === nodeId &&
+      now - this.lastCardDown.time < 380 &&
+      Math.hypot(e.clientX - this.lastCardDown.x, e.clientY - this.lastCardDown.y) < 8
+    ) {
+      this.lastCardDown = null;
+      this.dragging = null;
+      this.host.openCardForEdit(nodeId);
+      return;
+    }
+    this.lastCardDown = { nodeId, time: now, x: e.clientX, y: e.clientY };
 
     this.host.selectNode(nodeId);
     const node = getNode(this.host.getGraph(), nodeId);

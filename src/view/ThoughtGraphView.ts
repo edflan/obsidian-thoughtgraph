@@ -1,5 +1,7 @@
 import {
   Component,
+  HoverParent,
+  HoverPopover,
   MarkdownRenderer,
   Menu,
   Notice,
@@ -16,7 +18,8 @@ import { serializeFullCanvasMarkdown } from '../markdown/serializer';
 import { CanvasController } from './CanvasController';
 import { classifyIncomingFileData } from './sync';
 
-export class ThoughtGraphView extends TextFileView {
+export class ThoughtGraphView extends TextFileView implements HoverParent {
+  hoverPopover: HoverPopover | null = null;
   private readonly plugin: ThoughtGraphPlugin;
   private controller: CanvasController | null = null;
   private renderComponent: Component | null = null;

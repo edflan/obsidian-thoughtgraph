@@ -234,8 +234,16 @@ export class CanvasController {
       getEditingNodeId: () => this.editingNodeId,
       getConnectState: () => this.connectState,
       finishEditingNode: () => this.finishEditingNode(),
+      openCardForEdit: (nodeId) => this.startEditingNode(nodeId, 'normal'),
       focusViewport: () => this.focusViewport(),
       selectNode: (nodeId) => {
+        if (
+          this.selectedNodeId === nodeId &&
+          this.selectedBadgeRootId === null &&
+          this.selectedEdgeId === null
+        ) {
+          return;
+        }
         this.selectedNodeId = nodeId;
         this.selectedBadgeRootId = null;
         this.selectedEdgeId = null;
@@ -661,6 +669,7 @@ export class CanvasController {
       applyStructuredLayout(this.graph, this.viewMode, this.negation, this.nodeSizes);
     }
 
+    const hadFocusInside = this.hostEl.contains(document.activeElement);
     this.env.beforeRenderCards?.();
     this.renderer.renderNodesAndBadges(this.getRenderSnapshot());
     this.renderer.measureVisibleBodies(this.nodeSizes);
@@ -684,6 +693,17 @@ export class CanvasController {
     this.updateEdgeInspector();
     this.updateStatusBar();
     this.emitHeaderState();
+
+    // If re-rendering removed a focused button inside this pane (e.g. clicking Relate/Negate),
+    // restore focus to the viewport so pane-scoped keys like Escape still work immediately.
+    if (
+      hadFocusInside &&
+      this.mode !== 'INSERT' &&
+      this.mode !== 'SEARCH' &&
+      !this.hostEl.contains(document.activeElement)
+    ) {
+      this.focusViewport();
+    }
   }
 
   private applyCamera(): void {
@@ -1100,6 +1120,7 @@ export class CanvasController {
     this.mode = 'CONNECT';
     this.connectState = { sourceId, type, targetId: null, cursorWorld: null };
     this.recomputeAndRender();
+    this.focusViewport();
   }
 
   private cancelConnectMode(): void {
@@ -1768,6 +1789,13 @@ export class CanvasController {
       },
       clearSelectedEdge: () => {
         this.selectedEdgeId = null;
+        this.recomputeAndRender();
+      },
+      hasSearchQuery: () => this.searchState.query.trim().length > 0,
+      clearSearchHighlights: () => {
+        this.searchState.query = '';
+        this.searchState.matches = [];
+        this.searchState.activeIndex = 0;
         this.recomputeAndRender();
       },
     };

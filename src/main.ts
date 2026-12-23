@@ -32,6 +32,12 @@ export default class ThoughtGraphPlugin extends Plugin {
       (leaf) => new ThoughtGraphView(leaf, this)
     );
 
+    // Register with Obsidian's Page Preview core plugin so hovering [[wikilinks]] works
+    this.registerHoverLinkSource(THOUGHTGRAPH_VIEW_TYPE, {
+      display: 'ThoughtGraph',
+      defaultMod: false,
+    });
+
     this.addSettingTab(new ThoughtGraphSettingTab(this.app, this));
 
     this.addRibbonIcon('git-branch', 'Create new ThoughtGraph', () => {

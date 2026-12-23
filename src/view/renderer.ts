@@ -144,7 +144,6 @@ export class CanvasRenderer {
     this.viewportEl = document.createElement('div');
     this.viewportEl.className = 'tg-viewport';
     this.viewportEl.tabIndex = 0;
-    this.viewportEl.setAttribute('aria-label', 'ThoughtGraph brainstorming canvas');
 
     this.worldEl = document.createElement('div');
     this.worldEl.className = 'tg-world';
@@ -220,10 +219,12 @@ export class CanvasRenderer {
   }
 
   applyCameraTransform(camera: CameraState): void {
-    this.worldEl.style.transform = `translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`;
+    const tx = Math.round(camera.x);
+    const ty = Math.round(camera.y);
+    this.worldEl.style.transform = `translate(${tx}px, ${ty}px) scale(${camera.zoom})`;
     const dotSpacing = Math.max(12, 24 * camera.zoom);
     this.viewportEl.style.backgroundSize = `${dotSpacing}px ${dotSpacing}px`;
-    this.viewportEl.style.backgroundPosition = `${camera.x}px ${camera.y}px`;
+    this.viewportEl.style.backgroundPosition = `${tx}px ${ty}px`;
   }
 
   renderNodesAndBadges(state: RenderStateSnapshot): void {
@@ -393,16 +394,21 @@ export class CanvasRenderer {
         card.appendChild(hint);
       } else {
         const textEl = document.createElement('div');
-        textEl.className = 'node-text' + (node.text.trim() ? '' : ' placeholder');
+        const usesPlainText = !this.callbacks.renderMarkdown;
+        textEl.className =
+          'node-text' +
+          (usesPlainText ? ' is-plain-text' : '') +
+          (node.text.trim() ? '' : ' placeholder');
         if (node.text.trim()) {
-          if (this.callbacks.renderMarkdown && !activeQuery) {
-            void this.callbacks.renderMarkdown(node.text, textEl);
-          } else if (this.callbacks.renderMarkdown && activeQuery) {
-            // Render native Markdown and also highlight query matches cleanly via safe text fallback if needed
+          if (this.callbacks.renderMarkdown) {
             void this.callbacks.renderMarkdown(node.text, textEl);
           } else {
             appendHighlightedPlainText(textEl, node.text, activeQuery);
           }
+          // Prevent native HTML5 link drag from hijacking card pointer dragging
+          textEl.addEventListener('dragstart', (e) => {
+            e.preventDefault();
+          });
           // Wire wikilink Mod+Click and hover preview inside rendered card content
           textEl.addEventListener('click', (e) => {
             const linkEl = (e.target as HTMLElement | null)?.closest('a.internal-link') as HTMLElement | null;
