@@ -305,7 +305,7 @@ export function computeZoomAtCamera(
   localY: number
 ): CameraState {
   const prevZoom = camera.zoom;
-  const nextZoom = clamp(prevZoom * factor, 0.25, 2.2);
+  const nextZoom = clamp(prevZoom * factor, 0.08, 2.5);
   const wx = (localX - camera.x) / prevZoom;
   const wy = (localY - camera.y) / prevZoom;
   return {
@@ -321,8 +321,8 @@ export function computeFitCamera(
   viewportHeight: number,
   rightInset: number = 0
 ): CameraState {
-  const safeW = Math.max(240, viewportWidth - rightInset);
-  const safeH = Math.max(200, viewportHeight);
+  const safeW = Math.max(160, viewportWidth - rightInset);
+  const safeH = Math.max(160, viewportHeight);
   if (bodies.length === 0) {
     return { x: safeW / 2, y: safeH / 2, zoom: 1 };
   }
@@ -338,11 +338,11 @@ export function computeFitCamera(
     maxY = Math.max(maxY, b.y + b.h / 2);
   }
 
-  const contentW = Math.max(280, maxX - minX + 140);
-  const contentH = Math.max(200, maxY - minY + 140);
-  const usableW = Math.max(220, safeW - 60);
-  const usableH = Math.max(180, safeH - 96);
-  const zoom = clamp(Math.min(usableW / contentW, usableH / contentH), 0.35, 1.15);
+  const contentW = Math.max(240, maxX - minX + 80);
+  const contentH = Math.max(160, maxY - minY + 80);
+  const usableW = Math.max(120, safeW - 48);
+  const usableH = Math.max(120, safeH - 88);
+  const zoom = clamp(Math.min(usableW / contentW, usableH / contentH), 0.08, 1.15);
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
 

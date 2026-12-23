@@ -120,6 +120,8 @@ export interface SerializeActiveOutlineOptions {
   nowIso?: string;
   /** Optional basename of the source ThoughtGraph note for YAML `source: "[[...]]"` backlink. */
   sourceNoteName?: string;
+  /** Indentation unit matching Obsidian's vault setting (defaults to `\t`). */
+  indentUnit?: string;
 }
 
 export interface ActiveOutlineResult {
@@ -198,10 +200,15 @@ export function serializeActiveOutlineMarkdown(
     return ' ' + parts.join(' ');
   };
 
+  const indentUnit = options.indentUnit ?? '\t';
+  const fenceOpenRe = /^\s*(`{3,}|~{3,})/;
+  const fenceCloseRe = /^\s*(`{3,}|~{3,})\s*$/;
+
   const renderTree = (nodeId: string, depth: number): void => {
     const node = nodeById.get(nodeId);
     if (!node) return;
-    const indent = '  '.repeat(depth);
+    const indent = indentUnit.repeat(depth);
+    const contIndent = indentUnit.repeat(depth + 1);
     const relSuffix = formatRelates(nodeId);
     const textLines = (node.text || '(empty)').split('\n');
     const prefix = node.type === 'question' ? '**Question:** ' : '';
@@ -212,13 +219,40 @@ export function serializeActiveOutlineMarkdown(
     }
     visited.add(nodeId);
 
-    if (textLines.length === 1) {
+    const endsWithFence = fenceCloseRe.test(textLines[textLines.length - 1]);
+    const startsWithFence = textLines.length > 1 && fenceOpenRe.test(textLines[0]);
+
+    if (textLines.length === 1 && !endsWithFence) {
       lines.push(`${indent}- ${prefix}${textLines[0]}${relSuffix} ^${nodeId}`);
+    } else if (startsWithFence) {
+      lines.push(prefix ? `${indent}- ${prefix.trimEnd()}` : `${indent}-`);
+      for (let i = 0; i < textLines.length; i++) {
+        const line = textLines[i];
+        const isLast = i === textLines.length - 1;
+        if (isLast && !endsWithFence) {
+          lines.push(`${contIndent}${line}${relSuffix} ^${nodeId}`);
+        } else {
+          lines.push(line ? `${contIndent}${line}` : contIndent);
+        }
+      }
+      if (endsWithFence) {
+        const refLine = relSuffix ? `${relSuffix.trim()} ^${nodeId}` : `^${nodeId}`;
+        lines.push(`${contIndent}${refLine}`);
+      }
     } else {
       lines.push(`${indent}- ${prefix}${textLines[0]}`);
       for (let i = 1; i < textLines.length; i++) {
-        const tail = i === textLines.length - 1 ? `${relSuffix} ^${nodeId}` : '';
-        lines.push(`${indent}  ${textLines[i]}${tail}`);
+        const line = textLines[i];
+        const isLast = i === textLines.length - 1;
+        if (isLast && !endsWithFence) {
+          lines.push(`${contIndent}${line}${relSuffix} ^${nodeId}`);
+        } else {
+          lines.push(line ? `${contIndent}${line}` : contIndent);
+        }
+      }
+      if (endsWithFence) {
+        const refLine = relSuffix ? `${relSuffix.trim()} ^${nodeId}` : `^${nodeId}`;
+        lines.push(`${contIndent}${refLine}`);
       }
     }
 

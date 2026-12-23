@@ -134,12 +134,47 @@ test('serializeActiveOutlineMarkdown excludes negated branches, formats sub-ques
   assert.equal(excludedCount, 2);
   assert.ok(markdown.includes('## Question: How do we launch? ^q1'));
   assert.ok(markdown.includes('- Publish single-file demo'));
-  assert.ok(markdown.includes('  With [[Obsidian]] round-trip ^i1'));
-  assert.ok(markdown.includes('  - **Question:** What hooks readers fast? *(constraint: [[#^i4|Zero marketing budget]])* ^q2'));
+  assert.ok(markdown.includes('\tWith [[Obsidian]] round-trip ^i1'));
+  assert.ok(markdown.includes('\t- **Question:** What hooks readers fast? *(constraint: [[#^i4|Zero marketing budget]])* ^q2'));
   assert.ok(markdown.includes('- *(see [[#^q2|What hooks readers fast?]])*'));
   assert.equal(markdown.includes('Run expensive paid ads'), false, 'negated node must be excluded');
   assert.equal(markdown.includes('Hire ad agency'), false, 'cascaded negated child must be excluded');
   assert.equal(sanitizeFilename('Launch "Alpha" / Notes!'), 'launch-alpha-notes');
+});
+
+test('serializeActiveOutlineMarkdown respects Obsidian indentUnit and keeps closing code fences clean', () => {
+  const g: ThoughtGraphData = {
+    title: 'Code Test',
+    createdAt: '2026-12-23T00:00:00.000Z',
+    updatedAt: '2026-12-23T00:00:00.000Z',
+    nodes: [
+      { id: 'q1', type: 'question', text: 'Root?', x: 0, y: 0 },
+      { id: 'i1', type: 'idea', text: 'Do code blocks work?\n```bash\necho "hi"\n```', x: 300, y: 0 },
+      { id: 'i2', type: 'idea', text: '```python\ndef f():\n\treturn True\n```', x: 600, y: 0 },
+    ],
+    edges: [
+      { id: 'e1', source: 'q1', target: 'i1', type: 'branch', label: '' },
+      { id: 'e2', source: 'i1', target: 'i2', type: 'branch', label: '' },
+      { id: 'e3', source: 'i1', target: 'q1', type: 'relate', label: '' },
+    ],
+    nextQuestionNum: 2,
+    nextIdeaNum: 3,
+    nextEdgeNum: 4,
+  };
+
+  const { markdown } = serializeActiveOutlineMarkdown(g, {
+    nowIso: '2026-12-23T00:00:00.000Z',
+    indentUnit: '\t',
+  });
+
+  // Closing fences must never have trailing ^id or relate text on the same line
+  assert.equal(/```[ \t]+\^/.test(markdown), false, 'closing code fence must not be followed by ^id on same line');
+  assert.ok(markdown.includes('- Do code blocks work?\n\t```bash\n\techo "hi"\n\t```\n\t*(relates to [[#^q1|Root?]])* ^i1'));
+  assert.ok(markdown.includes('\t-\n\t\t```python\n\t\tdef f():\n\t\t\treturn True\n\t\t```\n\t\t^i2'));
+
+  // Space indent option works when vault disables tabs
+  const spaced = serializeActiveOutlineMarkdown(g, { indentUnit: '    ' }).markdown;
+  assert.ok(spaced.includes('    -\n        ```python'));
 });
 
 test('optional node width (w:) serializes ONLY for resized cards and round-trips cleanly', () => {

@@ -554,7 +554,25 @@ export class CanvasController {
     this.emitHeaderState();
   }
 
+  /**
+   * Triggers the same action as pressing `i` in NORMAL mode (edit selected card in Insert mode,
+   * or expand selected collapsed badge). Used by Obsidian `Scope` for `F2`.
+   */
+  editSelectedFromKey(): boolean {
+    if (this.mode !== 'NORMAL') return false;
+    if (this.selectedNodeId) {
+      this.startEditingNode(this.selectedNodeId, 'insert');
+      return true;
+    }
+    if (this.selectedBadgeRootId) {
+      this.toggleBadgeExpand(this.selectedBadgeRootId);
+      return true;
+    }
+    return false;
+  }
+
   fitToView(): void {
+    this.renderer.measureVisibleBodies(this.nodeSizes);
     const bodies = getVisibleBodies(this.graph, this.negation, this.nodeSizes);
     const { width, height } = this.getViewportSize();
     const rightInset = this.shortcutsDrawer.isOpen() && width > 680 ? 330 : 0;

@@ -91,11 +91,25 @@ test('intersectRectBoundary, buildCurvePath, and computeVisibleEdgeLayouts handl
   assert.ok(preview && preview.startsWith('M '));
 });
 
-test('computeFitCamera & computeEnsureInViewCamera frame visible bodies accurately', () => {
+test('computeFitCamera & computeEnsureInViewCamera frame visible bodies accurately, including large graphs in split panes', () => {
   const g = sampleGraph();
   const bodies = getVisibleBodies(g);
   const fit = computeFitCamera(bodies, 1000, 700);
-  assert.ok(fit.zoom >= 0.35 && fit.zoom <= 1.15);
+  assert.ok(fit.zoom >= 0.08 && fit.zoom <= 1.15);
+
+  // Large 3400px-wide graph in a narrow 580x700 split pane must zoom below 0.35 to fit every body
+  const largeBodies = [
+    { kind: 'node' as const, id: 'a', key: 'node:a', x: 0, y: -1500, w: 248, h: 88, node: g.nodes[0] },
+    { kind: 'node' as const, id: 'b', key: 'node:b', x: 3200, y: 1700, w: 248, h: 88, node: g.nodes[1] },
+  ];
+  const splitFit = computeFitCamera(largeBodies, 580, 700);
+  assert.ok(splitFit.zoom < 0.2, `expected zoom < 0.2 for large graph in split pane, got ${splitFit.zoom}`);
+  for (const b of largeBodies) {
+    const leftEdge = worldToScreen(b.x - b.w / 2, b.y - b.h / 2, splitFit);
+    const rightEdge = worldToScreen(b.x + b.w / 2, b.y + b.h / 2, splitFit);
+    assert.ok(leftEdge.x >= 0 && rightEdge.x <= 580, 'all bodies must fit horizontally in split pane');
+    assert.ok(leftEdge.y >= 0 && rightEdge.y <= 700, 'all bodies must fit vertically in split pane');
+  }
 
   const inside = computeEnsureInViewCamera({ x: 500, y: 350, zoom: 1 }, 0, 0, 1000, 700);
   assert.equal(inside, null);

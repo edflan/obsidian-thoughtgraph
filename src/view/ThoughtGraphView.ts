@@ -6,6 +6,7 @@ import {
   MarkdownView,
   Menu,
   Notice,
+  Scope,
   TFile,
   TextFileView,
   WorkspaceLeaf,
@@ -57,6 +58,15 @@ export class ThoughtGraphView extends TextFileView implements HoverParent {
   async onOpen(): Promise<void> {
     this.contentEl.empty();
     this.contentEl.addClass('thoughtgraph-view');
+
+    // View-scoped Obsidian Keymap override so F2 edits the selected card instead of Obsidian's global "Rename file"
+    this.scope = new Scope(this.app.scope);
+    this.scope.register([], 'F2', () => {
+      if (this.controller?.editSelectedFromKey()) {
+        return false;
+      }
+      return true;
+    });
 
     // Native Obsidian pane header actions
     this.addAction('layout-dashboard', 'Layout & View options', (evt) => {
@@ -261,6 +271,7 @@ export class ThoughtGraphView extends TextFileView implements HoverParent {
     const { markdown, activeCount, excludedCount } = serializeActiveOutlineMarkdown(graph, {
       nowIso: new Date().toISOString(),
       sourceNoteName: this.file.basename,
+      indentUnit: this.getVaultIndentUnit(),
     });
 
     const outlinePath = normalizePath(getOutlineNotePath(this.file.path));
@@ -304,6 +315,7 @@ export class ThoughtGraphView extends TextFileView implements HoverParent {
     const { markdown, activeCount } = serializeActiveOutlineMarkdown(graph, {
       nowIso: new Date().toISOString(),
       sourceNoteName: this.file?.basename,
+      indentUnit: this.getVaultIndentUnit(),
     });
 
     try {
@@ -315,6 +327,16 @@ export class ThoughtGraphView extends TextFileView implements HoverParent {
     } catch {
       new Notice('Could not copy active outline to clipboard.', 3200);
     }
+  }
+
+  private getVaultIndentUnit(): string {
+    const vault = this.app.vault as unknown as { getConfig?: (key: string) => unknown };
+    const useTab = vault.getConfig?.('useTab');
+    if (useTab === false) {
+      const tabSize = Number(vault.getConfig?.('tabSize'));
+      return ' '.repeat(Number.isFinite(tabSize) && tabSize > 0 ? tabSize : 4);
+    }
+    return '\t';
   }
 
   private ensureRenderComponent(): Component {
