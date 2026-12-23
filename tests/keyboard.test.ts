@@ -239,3 +239,27 @@ test('matchHintKey handles prefix, exact, backspace, cancel, and optional def<le
   assert.equal(matchHintKey('Backspace', 's', entries).nextBuffer, '');
   assert.equal(matchHintKey('Escape', 's', entries).status, 'cancel');
 });
+
+test('bare Shift keydown does not clear pending leader key (zR, zM, d$)', () => {
+  const { host, calls } = createMockHost();
+
+  // z -> Shift -> R
+  assert.equal(handleCanvasKeydown(key('z'), host), true);
+  assert.equal(handleCanvasKeydown(key('Shift', { shiftKey: true }), host), false);
+  assert.equal(host.getPendingKey(), 'z');
+  assert.equal(handleCanvasKeydown(key('R', { shiftKey: true }), host), true);
+
+  // z -> Shift -> M
+  assert.equal(handleCanvasKeydown(key('z'), host), true);
+  assert.equal(handleCanvasKeydown(key('Shift', { shiftKey: true }), host), false);
+  assert.equal(handleCanvasKeydown(key('M', { shiftKey: true }), host), true);
+
+  // d -> Shift -> $
+  assert.equal(handleCanvasKeydown(key('d'), host), true);
+  assert.equal(handleCanvasKeydown(key('Shift', { shiftKey: true }), host), false);
+  assert.equal(host.getPendingKey(), 'd');
+  assert.equal(handleCanvasKeydown(key('$', { shiftKey: true }), host), true);
+
+  const actions = calls.filter((c) => !c.startsWith('pending:'));
+  assert.deepEqual(actions, ['showAllNeg:true', 'showAllNeg:false', 'deleteBranch:q1']);
+});

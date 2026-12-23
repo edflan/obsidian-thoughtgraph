@@ -204,6 +204,17 @@ export function matchHintKey<T extends { hint: string }>(
   return { status: 'prefix', nextBuffer: nextBuf };
 }
 
+const MODIFIER_ONLY_KEYS = new Set([
+  'Shift',
+  'Control',
+  'Alt',
+  'Meta',
+  'AltGraph',
+  'CapsLock',
+  'NumLock',
+  'ScrollLock',
+]);
+
 /**
  * Pane-scoped Vim keyboard dispatcher.
  *
@@ -239,6 +250,12 @@ export function handleCanvasKeydown(evt: KeyEventLike, host: KeyboardHost): bool
   // 2. Card editing (INSERT) or any focused text input (e.g., edge label input)
   // Embedded editor / input owns its own keys; do not intercept here.
   if (mode === 'INSERT' || evt.isTextInput) {
+    return false;
+  }
+
+  // Never let bare modifier presses (Shift, Control, Alt, Meta, etc.) clear a pending leader key
+  // so shifted sequences like zR, zM, and d$ work reliably.
+  if (MODIFIER_ONLY_KEYS.has(evt.key)) {
     return false;
   }
 
