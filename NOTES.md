@@ -75,10 +75,11 @@ Every feature already implemented in `brainstorm-canvas.html` that the Obsidian 
 
 ---
 
-## 5. Immediate Next Step (Start of Phase 1)
+## 5. Settled Phase 2 Design Decisions
 
-Begin **Phase 1** inside `/workspace/obsidian-thoughtgraph/`:
-1. Implement `src/markdown/parser.ts` & `src/markdown/serializer.ts` + `tests/markdown.test.ts`
-2. Implement `src/model/negation.ts`, `src/model/graph.ts`, `src/model/navigation.ts` + `tests/model.test.ts`
-3. Implement `src/layout/structured.ts` & `src/layout/physics.ts` + `tests/layout.test.ts`
-4. Verify `npm run build && npm test` and commit cleanly before starting Phase 2 (`ThoughtGraphView`).
+- **Chrome:** Native Obsidian pane header actions (`addAction`: View `Menu`, Negated toggle, Shortcuts `?`, Open as Markdown) + slim bottom Vim status bar; floating Search (`/` / `Mod+F`) and Edge Inspector only when active; slim collapsible side drawer for Quick Reference (`?`).
+- **Hotkeys & Obsidian Vim:** Strictly pane-scoped; pass all `Mod`/`Ctrl` chords to Obsidian except Undo/Redo (`Mod+Z`, `Mod+Shift+Z`, `Ctrl+R`) and Search (`Mod+F`, `Ctrl+N`/`Ctrl+P` in Search); unbind standalone theme key `t`.
+- **Card Editing:** Obsidian's `EmbeddableMarkdownEditor` (`app.embedRegistry.embedByExtension.md`) with automatic `<textarea>` fallback. New cards (`o`/`O`/`q`) and `i` start in editor Insert mode; `Enter`/double-click on existing cards starts in editor Normal mode; `Esc` in editor Normal mode (or `Mod+Enter` / click outside) commits and returns to canvas `NORMAL` mode.
+- **Resting Cards:** `MarkdownRenderer.render` with child `Component` lifecycle; `Mod+Click` opens `[[wikilinks]]`, plain click selects/drags, hover triggers native Page Preview (`hover-link`).
+- **Title & Sync:** `file.basename` is the source of truth for `graph.title`; self-save echo suppressed via `lastSavedMarkdown`; genuine external edits preserve camera pan/zoom & selection (if node ID still exists) and reset undo history.
+- **Verification:** Pure unit tests + Playwright Chromium visual/interaction harness mocking Obsidian DOM helpers + real-vault checklist.

@@ -64,37 +64,24 @@ obsidian-thoughtgraph/
 - Initialized `obsidian-thoughtgraph/` with TypeScript, esbuild, `obsidian` typings, `scripts/run-tests.mjs`, `ThoughtGraphView` shell, frontmatter auto-open + Canvas ↔ Markdown toggle, Ribbon/Command Palette/File Explorer entry points, and `PluginSettingTab`.
 - Verified `npm run build` (`main.js` = 6.9 KB) and `npm test`.
 
-### Phase 1 — Pure Core Extraction & Unit Test Suite *(Next)*
-Extract all pure, DOM-free logic from `../thoughtgraph-minimal/brainstorm-canvas.html` into typed TypeScript modules and verify with unit tests:
-1. **`src/markdown/parser.ts` & `src/markdown/serializer.ts`**:
-   - Lossless Full Canvas `.md` round-trip (`format: brainstorm-canvas-v1`, YAML `view:` support, multiline cards, `~~strikethrough~~`, `#question`/`#idea`/`#negated`, `<!-- pos: x,y -->`, `^id`, `[[#^src]] --(type)--> [[#^tgt]]`, auto-placement when positions are omitted).
-   - Active Outline `.md` export (excludes negated nodes, multi-root `## Question` sections, nested bullets, `[[#^id|alias]]` cross-links).
-2. **`src/model/negation.ts`**:
-   - Iterative fixed-point `computeNegationState` (cascade, DAG rescue, negation-of-negation with cycle protection, collapsed badge grouping).
-3. **`src/model/graph.ts`**:
-   - Graph creation, counter syncing, history snapshot/undo/redo (`{ graph, viewMode }`).
-   - Mutations: `spawnChildNode`, `spawnStandaloneQuestion`, `createEdge` (Idea-only `negate`), `deleteNode`, `deleteEdge`, `toggleNodeType` (`~`/`ct`, converting outgoing `negate` → `relate`), `mergeDuplicateNode` (`m`, moving sub-trees & rewiring incoming links), `deleteBranch` (`d$` dominator check saving shared DAG nodes), `deleteRange` (`dt`/`df` exclusive/inclusive with descendant relinking).
-4. **`src/model/navigation.ts`**:
-   - Spatial `h/j/k/l` focus selection.
-   - Graph-connected `gu`/`gd` (`[[`/`]]`) chain navigation, `gn`/`gp` sibling/root cycling, `gg` root question cycling, and parent/child trail memory.
-5. **`src/layout/structured.ts` & `src/layout/physics.ts`**:
-   - Left → Right (`tree-lr`) and Top → Down (`tree-td`) layout engines (original questions anchored left/top, variable measured widths/heights, DAG depth relaxation, cycle safety, collapsed badge subtree translation, negator satellite placement).
-   - Obsidian Graph View-style force physics step function.
-6. **Unit Tests (`tests/markdown.test.ts`, `tests/model.test.ts`, `tests/layout.test.ts`)**:
-   - Comprehensive coverage of every invariant before wiring the Obsidian DOM view.
+### Phase 1 — Pure Core Extraction & Unit Test Suite *(Completed — commits `4d14d2f`, `69570d2`, `12046ab`)*
+Extracted all pure, DOM-free logic into typed TypeScript modules with 17/17 unit tests passing:
+- `src/model/negation.ts`, `src/model/graph.ts`, `src/model/navigation.ts` + `tests/model.test.ts`
+- `src/markdown/parser.ts`, `src/markdown/serializer.ts` + `tests/markdown.test.ts`
+- `src/layout/structured.ts`, `src/layout/physics.ts` + `tests/layout.test.ts`
 
-### Phase 2 — Obsidian `TextFileView` & Full Canvas Parity
-- Implement `ThoughtGraphView` using safe Obsidian DOM helpers (`createEl`, `createDiv`, `createSpan`, `setIcon`) and native `Menu` / `Notice` / `Modal` primitives (no `window.confirm`, no raw unsanitized `innerHTML`).
-- Mount full SVG Bezier edges (directional S-curves in `tree-lr`/`tree-td`), 3-tier question hierarchy styling (Root Question > Sub-Question > Idea), outgoing link count badges (`→ N`, showing `0`), collapsed negation badges, inline card editing, and compact in-view controls (View selector via native Obsidian `Menu`, Negated toggle, Undo/Redo, Quick Reference).
-- Implement pane-scoped Vim keyboard engine (`NORMAL`, `INSERT`, `CONNECT`/`DUPLICATE`, `SEARCH`, `JUMP`, `DELETE_LINK`, `DELETE_RANGE`, `LINK_HINT`) respecting Obsidian's built-in Vim mode and workspace hotkeys.
-- Wire debounced `requestSave()` with self-save echo suppression (`lastSavedMarkdown` comparison so auto-saving does not wipe the undo stack or reset camera).
-- Verify clean resource teardown in `onClose()` (cancel physics RAF & pending-key timers).
+### Phase 2 — Obsidian `TextFileView` & Full Canvas Parity *(In Progress)*
+Agreed design decisions:
+- **Chrome & Controls:** Native Obsidian pane header actions (`addAction`: View selector `Menu`, Negated reveal toggle, Shortcuts drawer toggle `?`, Open as Markdown) + slim bottom Vim status bar; on-demand floating Search bar (`/` / `Mod+F`) and Edge Inspector pill; slim collapsible Quick Reference side drawer inside the pane (`?`).
+- **Obsidian Vim & Hotkey Coexistence:** Strict pane scoping (`this.contentEl` / `this.scope`). Pass all `Mod+*` / `Ctrl+*` chords through to Obsidian except Undo/Redo (`Mod+Z`, `Mod+Shift+Z`, `Ctrl+R`) and Search (`Mod+F`, plus `Ctrl+N`/`Ctrl+P` in Search). Unbind standalone theme key `t`.
+- **Card Editing (`EmbeddableMarkdownEditor`):** Use Obsidian's `EmbeddableMarkdownEditor` pattern (`app.embedRegistry.embedByExtension.md`) for native Live Preview, `[[wikilink]]` autocomplete, and Obsidian's Vim / `.obsidian.vimrc` — with automatic `<textarea>` fallback. Brand-new cards (`o`/`O`/`q`) and `i` on existing cards start in editor Insert mode; `Enter`/double-click on existing cards starts in editor Normal mode; `Esc` in editor Normal mode (or `Mod+Enter` / click outside) commits and returns to canvas `NORMAL` mode.
+- **Resting Card Display (`MarkdownRenderer.render`):** Render card text via `MarkdownRenderer.render` managed by a child `Component` lifecycle. `Mod+Click` opens `[[wikilinks]]`, plain click selects/drags the card, hover triggers Obsidian's native Page Preview (`hover-link`).
+- **Title & External Edit Sync:** Filename (`file.basename`) is the source of truth for `graph.title` and `# Heading`. Suppress self-save echoes via `lastSavedMarkdown`. On genuine external edits, preserve camera pan/zoom and re-select the same node ID if present, resetting the undo stack.
+- **Verification:** Pure unit tests (SVG Bezier geometry, keyboard/mode engine, save-echo guard) + Playwright Chromium visual/interaction harness mocking Obsidian DOM helpers + real-vault smoke checklist.
 
 ### Phase 3 — Obsidian-Native Vault Enhancements
-- **Vault-Aware Active Outline Export:** Create/update an outline `.md` note directly in the vault + "Copy Active Outline to Clipboard".
-- **Per-File View Mode:** Persist active `view:` in YAML frontmatter (falling back to `settings.defaultViewMode`).
-- **Clickable `[[wikilinks]]` Inside Cards:** Render vault wikilinks clickable with native Obsidian hover preview (`hover-link`) and `Mod+Click` open-in-split.
-- **Quick Reference / Help:** Clean Obsidian `Modal` (triggered via `?` or pane header action) rather than a custom floating drawer if simpler, or a slim pane-local drawer.
+- **Vault-Aware Active Outline Export:** Create/update a companion `-outline.md` note directly in the vault + "Copy Active Outline to Clipboard".
+- **Per-File View Mode Polish:** Persist active `view:` in YAML frontmatter (falling back to `settings.defaultViewMode`), plus optional Obsidian Command Palette actions for view switching / outline export.
 
 ### Phase 4 — Real-Vault Verification & Release Packaging
 - Test inside a real Obsidian desktop vault across Light/Dark & community themes, split panes (Canvas + Markdown side by side), and Obsidian Vim mode enabled globally.
