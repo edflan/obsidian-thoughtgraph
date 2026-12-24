@@ -2,6 +2,8 @@
 
 A keyboard-first visual brainstorming canvas plugin for Obsidian with **non-destructive negation**, structured branching layouts (**Left → Right**, **Top → Down**, **Freeform**, and **Force Graph**), **Obsidian Vim coexistence**, and **lossless standard `.md` storage**.
 
+Want to give it a test without leaving your browser? Check out the [local standalone version **here**](https://edflan.github.io/thoughtgraph-minimal/brainstorm-canvas.html) from the [thoughtgraph-minimal](https://github.com/edflan/thoughtgraph-minimal/) repository!
+
 This is an early experiment with AI agents using Antigravity-CLI. Almost everything has been written by Gemini Neon. So far, I'm very impressed by its capabilities.
 
 This is not intended as a major user-facing plugin. If you find some use from it, I encourage you to explore forking and developing your own branch to add the features that are important to you.
