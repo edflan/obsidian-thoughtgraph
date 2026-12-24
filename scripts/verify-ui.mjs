@@ -253,6 +253,7 @@ import { serializeFullCanvasMarkdown } from ${JSON.stringify(path.join(repoRoot,
 
   // - Clicking mouse toolbar Relate button then pressing Escape cancels CONNECT mode cleanly
   await page.locator('.node-card[data-node-id="i1"]').hover();
+  await page.waitForTimeout(180);
   await page.locator('.node-card[data-node-id="i1"] .na-btn', { hasText: 'Relate' }).click();
   assert.equal(await page.locator('.mode-pill').textContent(), 'CONNECT');
   await page.keyboard.press('Escape');

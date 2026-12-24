@@ -83,9 +83,10 @@ Agreed design decisions:
 - **Vault-Aware Active Outline Export:** Writes/updates `<Note Name> - Outline.md` in place with `source: "[[<Canvas Note>]]"` YAML frontmatter backlink + internal `[[#^id|alias]]` cross-links, reusing an already-open tab or opening in a split pane, plus **Copy Active Outline to Clipboard**.
 - **Native Pane Menu & Command Palette:** Added Export/Copy Active Outline to Obsidian's pane `...` menu (`onPaneMenu`) and registered scoped Obsidian Command Palette commands (Export/Copy Active Outline, Switch/Cycle View, Fit All, Focus Original Questions, Toggle Negated), plus `F2` card edit shortcut.
 
-### Phase 4 — Real-Vault Verification & Release Packaging
-- Test inside a real Obsidian desktop vault across Light/Dark & community themes, split panes (Canvas + Markdown side by side), and Obsidian Vim mode enabled globally.
-- Add GitHub Actions release workflow bundling `main.js`, `manifest.json`, `styles.css` for BRAT / Community Plugin submission.
+### Phase 4 — Real-Vault Verification & Release Packaging *(Completed)*
+- Verified inside a real desktop Obsidian vault (Light/Dark themes, split panes, Obsidian Vim mode, Page Preview hover, external Markdown edits, Active Outline export with code blocks and tab indentation).
+- Audited `src/`, `styles.css` (133/133 rules scoped under `.thoughtgraph-view`), and `manifest.json` against Obsidian Community Plugin review rules.
+- Added `.github/workflows/ci.yml`, `.github/workflows/release.yml`, `version-bump.mjs`, `.npmrc` (`tag-version-prefix=""`), `LICENSE` (MIT), and complete user-facing `README.md`.
 
 ---
 

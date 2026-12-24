@@ -75,11 +75,10 @@ Every feature already implemented in `brainstorm-canvas.html` that the Obsidian 
 
 ---
 
-## 5. Settled Phase 2 Design Decisions
+## 5. Project Status (All 4 Phases Complete — Ready for `0.1.0` Release)
 
-- **Chrome:** Native Obsidian pane header actions (`addAction`: View `Menu`, Negated toggle, Shortcuts `?`, Open as Markdown) + slim bottom Vim status bar; floating Search (`/` / `Mod+F`) and Edge Inspector only when active; slim collapsible side drawer for Quick Reference (`?`).
-- **Hotkeys & Obsidian Vim:** Strictly pane-scoped; pass all `Mod`/`Ctrl` chords to Obsidian except Undo/Redo (`Mod+Z`, `Mod+Shift+Z`, `Ctrl+R`) and Search (`Mod+F`, `Ctrl+N`/`Ctrl+P` in Search); unbind standalone theme key `t`.
-- **Card Editing:** Obsidian's `EmbeddableMarkdownEditor` (`app.embedRegistry.embedByExtension.md`) with automatic `<textarea>` fallback. New cards (`o`/`O`/`q`) and `i` start in editor Insert mode; `Enter`/double-click on existing cards starts in editor Normal mode; `Esc` in editor Normal mode (or `Mod+Enter` / click outside) commits and returns to canvas `NORMAL` mode.
-- **Resting Cards:** `MarkdownRenderer.render` with child `Component` lifecycle; `Mod+Click` opens `[[wikilinks]]`, plain click selects/drags, hover triggers native Page Preview (`hover-link`).
-- **Title & Sync:** `file.basename` is the source of truth for `graph.title`; self-save echo suppressed via `lastSavedMarkdown`; genuine external edits preserve camera pan/zoom & selection (if node ID still exists) and reset undo history.
-- **Verification:** Pure unit tests + Playwright Chromium visual/interaction harness mocking Obsidian DOM helpers + real-vault checklist.
+- **Phase 0–3:** Complete and verified in a real desktop Obsidian vault (`/workspace/obsidian-test-vault/plugin-test/`), including:
+  - Pure DOM-free model, fixed-point negation engine, navigation, lossless Markdown parser/serializer, and structured/force layouts.
+  - Full `TextFileView` with native Obsidian pane header actions, `onPaneMenu`, scoped Command Palette actions, `EmbeddableMarkdownEditor` (Vim-aware + `<textarea>` fallback), `MarkdownRenderer.render` + Page Preview hover (`registerHoverLinkSource`), connected-edge highlighting, optional width-only card resizing (`; w: N`), `F2` Obsidian `Scope` binding, and split-pane Fit All (`minZoom = 0.08`).
+  - Vault-aware Active Outline export (`<Note> - Outline.md` with YAML `source: "[[Canvas Note]]"`, vault tab/space indentation, and clean code fence closing) + Copy to Clipboard.
+- **Phase 4:** Complete — CI (`ci.yml`), tag-triggered GitHub Release (`release.yml`), `version-bump.mjs`, `.npmrc`, `LICENSE` (MIT), Obsidian plugin-review hygiene audit (0 `innerHTML`, 133/133 scoped CSS blocks, compliant `manifest.json`), and full `README.md`.
